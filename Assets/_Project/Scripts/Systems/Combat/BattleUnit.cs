@@ -45,6 +45,10 @@ namespace LastArk.Systems.Combat
         public float SkillCooldown;
         public float DownedAtTime;
 
+        // 구조
+        public BattleUnit RescueTarget;  // 이 유닛이 구조하러 가는 대상
+        public BattleUnit RescuedBy;     // 이 유닛을 구조하러 오는 아군
+
         // 기록 (결과 화면·행동 기록용)
         public int DamageDealt;
         public int DamageTaken;

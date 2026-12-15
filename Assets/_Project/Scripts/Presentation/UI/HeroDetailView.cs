@@ -167,6 +167,10 @@ namespace LastArk.Presentation.UI
             traits.AppendLine($"피로도<pos=40%>{hero.condition.fatigue}");
             traits.AppendLine($"스트레스<pos=40%>{hero.condition.stress}");
             traits.AppendLine($"충성도<pos=40%>{hero.condition.loyalty}");
+            var injury = HeroFormat.InjuryLabel(hero, root.Context.Clock.UtcNowSeconds);
+            traits.AppendLine(string.IsNullOrEmpty(injury)
+                ? "부상<pos=40%>없음"
+                : $"부상<pos=40%><color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}>{injury}</color>");
             traitColumn.text = traits.ToString();
         }
 

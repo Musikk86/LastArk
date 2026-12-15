@@ -64,6 +64,30 @@ namespace LastArk.Presentation.UI
             return database.TryGet<T>(id, out var definition) ? definition.DisplayName : id;
         }
 
+        /// <summary>부상 표시: 부상 중이면 "중상 (2시간 15분 남음)", 아니면 빈 문자열.</summary>
+        public static string InjuryLabel(HeroData hero, long nowUtc)
+        {
+            if (!hero.injury.IsInjured(nowUtc))
+            {
+                return string.Empty;
+            }
+
+            var kind = hero.injury.severity == InjurySeverity.Heavy ? "중상" : "경상";
+            return $"{kind} ({Remaining(hero.injury.recoverAtUtc - nowUtc)} 남음)";
+        }
+
+        /// <summary>남은 시간을 "2시간 15분" / "15분" / "1분 미만"으로.</summary>
+        public static string Remaining(long seconds)
+        {
+            var minutes = seconds / 60;
+            if (minutes < 1)
+            {
+                return "1분 미만";
+            }
+
+            return minutes >= 60 ? $"{minutes / 60}시간 {minutes % 60}분" : $"{minutes}분";
+        }
+
         public static string LocalDate(long utcSeconds)
         {
             return System.DateTimeOffset.FromUnixTimeSeconds(utcSeconds).ToLocalTime().ToString("yyyy-MM-dd HH:mm");

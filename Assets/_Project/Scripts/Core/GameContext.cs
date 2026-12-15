@@ -3,6 +3,7 @@ using LastArk.Data.Runtime;
 using LastArk.Systems.Heroes;
 using LastArk.Systems.Save;
 using LastArk.Systems.Summon;
+using LastArk.Systems.Survival;
 using UnityEngine;
 
 namespace LastArk.Core
@@ -34,6 +35,9 @@ namespace LastArk.Core
         /// <summary>은퇴 (LoadGame 이후 사용 가능).</summary>
         public RetirementService Retirement { get; private set; }
 
+        /// <summary>전투 후 부상·영구 사망 처리 (LoadGame 이후 사용 가능).</summary>
+        public SurvivalService Survival { get; private set; }
+
         private GameContext(GameDatabase database, BalanceConfig balance, IRandom random, IClock clock,
             SaveService saveService)
         {
@@ -63,6 +67,7 @@ namespace LastArk.Core
             // 서비스는 지금 불러온 저장 데이터를 대상으로 동작한다
             Summon = new SummonService(Database, Balance, Random, Clock, Save);
             Retirement = new RetirementService(Balance, Clock, Save);
+            Survival = new SurvivalService(Balance, Clock, Save);
             Debug.Log($"[LastArk] 불러오기 결과: {LastLoadResult} (영웅 {Save.heroes.Count}명)");
         }
 

@@ -83,11 +83,17 @@ namespace LastArk.Presentation.UI
             sorted.Sort(Compare);
 
             UiFactory.ClearChildren(list);
+            var now = context.Clock.UtcNowSeconds;
+            var injuryColor = ColorUtility.ToHtmlStringRGB(UiTheme.Danger);
             foreach (var hero in sorted)
             {
+                var injured = hero.injury.IsInjured(now);
+                var injuryMark = !injured ? string.Empty
+                    : hero.injury.severity == InjurySeverity.Heavy ? $" <color=#{injuryColor}><size=80%>[중상]</size></color>"
+                    : $" <color=#{injuryColor}><size=80%>[경상]</size></color>";
                 var text = RowText(
                     HeroFormat.ColoredStars(hero.currentStar),
-                    $"<b>{hero.name}</b>",
+                    $"<b>{hero.name}</b>{injuryMark}",
                     $"{HeroFormat.NameOf<OriginDef>(context.Database, hero.originId)} · {HeroFormat.NameOf<JobDef>(context.Database, hero.jobId)}",
                     $"Lv {hero.level}",
                     HeroFormat.PotentialLabel(hero, context.Balance),

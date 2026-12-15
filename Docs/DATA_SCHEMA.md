@@ -12,6 +12,7 @@
 | heroes | List&lt;HeroData&gt; | 생존 영웅 |
 | memorial | List&lt;MemorialEntry&gt; | 사망 영웅 (HeroData 스냅샷 포함) |
 | hallOfFame | List&lt;HallOfFameEntry&gt; | 은퇴 영웅 (HeroData 스냅샷 포함) |
+| memorial | List&lt;MemorialEntry&gt; | 추모관: 영구 사망 영웅 (Phase 3 2단계) |
 | parties | List&lt;PartyData&gt; | |
 | inventory | InventoryData | |
 | baseData | BaseData | |
@@ -46,6 +47,7 @@
 | | proficiencies | List&lt;ProficiencyEntry&gt; | `weaponType`, `value` |
 | 장비 | equipment | Dictionary&lt;EquipSlot,string&gt; | ItemInstance id |
 | 상태 | condition | HeroCondition | 아래 |
+| 부상 | injury | InjuryState | `severity`(None/Light 경상/Heavy 중상), `recoverAtUtc`(회복 시각). 회복 시각 전에는 출전 불가 |
 | | currentActivity | string | 자율 행동 id |
 | | injury | InjuryState | `severity`(None/Light/Heavy), `recoverAtUtc` |
 | | isAlive | bool | |
@@ -75,6 +77,8 @@
 ## 저장 형식 메모
 - enum(성별·잠재력 등)은 숫자가 아니라 글자로 저장한다 (`"potential": "SS"`). 순서를 바꿔도 저장 파일이 깨지지 않는다.
 - 자원 키는 `ResourceIds`(gold, summon_stone, ascension_stone). PlayerData `totalSummons` 구현(Phase 2).
+- **MemorialEntry**: `hero: HeroData`(사망 시점, isAlive=false·deathAtUtc·deathCause="battle"), `stageId`, `diedAtUtc`, `partyMemberIds`(함께 출전한 영웅), `epitaph`(추모 문구, 선택)
+- Phase 3 2단계: `HeroData.injury`, `SaveData.memorial` 추가 — 필드 추가만이라 마이그레이션 없음(옛 저장 파일은 기본값으로 불러옴, 테스트로 확인), version 1 유지
 - SaveData `hallOfFame` 구현(Phase 2 2단계). HallOfFameEntry의 `successorHeroId`·`inheritedItems`는 Phase 6 전승에서 사용.
 - Phase 2 1단계 구현 상태: HeroData는 식별·등급·능력치·개성·상태(condition)·isAlive·summonedAtUtc·사망 정보까지 구현. appearance·skillIds·proficiencies·equipment·injury·기록·전승 필드는 해당 Phase에서 추가.
 

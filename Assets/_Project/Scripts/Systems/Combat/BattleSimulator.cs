@@ -11,7 +11,8 @@ namespace LastArk.Systems.Combat
     /// - 전투 화면은 매 프레임 필요한 만큼 Step()을 부르고 Units의 위치·HP와 StepEvents를 그린다
     /// - 오프라인 계산·테스트는 RunToEnd()로 한 번에 끝까지 돌린다
     /// - 같은 유닛 구성 + 같은 시드의 IRandom이면 항상 같은 결과
-    /// 전투 불능 → 구조 → 중상/사망 처리는 Phase 3 2단계(SurvivalService)에서 추가한다.
+    /// - 전술 명령: TryRescue(구조), Retreat(후퇴). 영웅은 HP 0이면 전투 불능(Downed) → 구조 타이머.
+    ///   위험 전투(Rules.Lethal)에서 타이머가 끝나면 Dead. 전투 후 부상·사망 반영은 SurvivalService.
     /// </summary>
     public sealed class BattleSimulator
     {
@@ -27,14 +28,103 @@ namespace LastArk.Systems.Combat
         private readonly List<BattleUnit> enemies = new List<BattleUnit>();
         private readonly List<BattleEvent> stepEvents = new List<BattleEvent>(64);
 
+        // Step() 사이에 내린 명령의 이벤트. 다음 Step()의 StepEvents에 넣어 화면이 놓치지 않게 한다.
+        private readonly List<BattleEvent> commandEvents = new List<BattleEvent>(4);
+
         public BattleSimulator(IReadOnlyList<BattleUnit> allyUnits, IReadOnlyList<BattleUnit> enemyUnits,
-            BalanceConfig balance, IRandom random)
+            BalanceConfig balance, IRandom random, BattleRules rules = null)
         {
             this.balance = balance;
             this.random = random;
+            Rules = rules ?? BattleRules.Safe;
+            CommandPoints = balance.CommandPointsStart;
             AddTeam(allyUnits, BattleTeam.Ally, allies);
             AddTeam(enemyUnits, BattleTeam.Enemy, enemies);
             CheckOutcome();
+        }
+
+        public BattleRules Rules { get; }
+
+        /// <summary>지휘 포인트 (소수점은 회복 진행 중인 몫). 화면에는 내림한 정수로 보여준다.</summary>
+        public float CommandPoints { get; private set; }
+
+        /// <summary>쓰러진 영웅의 남은 구조 시간(초). 쓰러진 상태가 아니면 0.</summary>
+        public float RescueTimeLeft(BattleUnit unit)
+        {
+            if (unit.State != UnitState.Downed)
+            {
+                return 0f;
+            }
+
+            return Math.Max(0f, balance.RescueTimeSeconds - (Time - unit.DownedAtTime));
+        }
+
+        /// <summary>
+        /// 구조 명령: 지휘 포인트를 써서 가장 가까운 아군 영웅을 쓰러진 영웅에게 보낸다.
+        /// 도착하면 구조 완료(전장에서 빠짐). 가는 도중 구조자가 쓰러지면 명령은 취소된다(포인트 반환 없음).
+        /// </summary>
+        public CommandResult TryRescue(BattleUnit downed)
+        {
+            if (IsFinished)
+            {
+                return CommandResult.BattleOver;
+            }
+
+            if (downed == null || downed.Team != BattleTeam.Ally || !downed.IsHero || downed.State != UnitState.Downed)
+            {
+                return CommandResult.InvalidTarget;
+            }
+
+            if (downed.RescuedBy != null)
+            {
+                return CommandResult.AlreadyOrdered;
+            }
+
+            if (CommandPoints < balance.RescueCommandCost)
+            {
+                return CommandResult.NotEnoughPoints;
+            }
+
+            BattleUnit rescuer = null;
+            var best = float.MaxValue;
+            for (var i = 0; i < allies.Count; i++)
+            {
+                var ally = allies[i];
+                if (!ally.IsActive || !ally.IsHero || ally.RescueTarget != null)
+                {
+                    continue;
+                }
+
+                var distance = (ally.Position - downed.Position).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    rescuer = ally;
+                }
+            }
+
+            if (rescuer == null)
+            {
+                return CommandResult.NoRescuer;
+            }
+
+            CommandPoints -= balance.RescueCommandCost;
+            rescuer.RescueTarget = downed;
+            downed.RescuedBy = rescuer;
+            commandEvents.Add(new BattleEvent(Time, BattleEventType.RescueOrdered, rescuer.Index, downed.Index));
+            return CommandResult.Success;
+        }
+
+        /// <summary>후퇴 명령 (비용 없음). 서 있는 영웅은 무사, 쓰러진 채 남겨진 영웅은 위험 전투에서 사망 (SurvivalRules).</summary>
+        public void Retreat()
+        {
+            if (IsFinished)
+            {
+                return;
+            }
+
+            Outcome = BattleOutcome.Retreat;
+            stepEvents.Add(new BattleEvent(Time, BattleEventType.Retreated, -1, -1));
         }
 
         /// <summary>전투 시작 후 흐른 시간(초).</summary>
@@ -71,12 +161,21 @@ namespace LastArk.Systems.Combat
             }
 
             stepEvents.Clear();
+            stepEvents.AddRange(commandEvents);
+            commandEvents.Clear();
             var dt = balance.BattleTickSeconds;
             Time += dt;
+            CommandPoints = Math.Min(balance.CommandPointsMax, CommandPoints + dt / balance.CommandPointRegenSeconds);
 
             for (var i = 0; i < units.Count; i++)
             {
                 var unit = units[i];
+                if (unit.State == UnitState.Downed)
+                {
+                    UpdateDowned(unit);
+                    continue;
+                }
+
                 if (!unit.IsActive)
                 {
                     continue;
@@ -121,6 +220,13 @@ namespace LastArk.Systems.Combat
         {
             if (!unit.IsActive)
             {
+                return;
+            }
+
+            // 구조 명령을 받은 영웅은 싸우지 않고 쓰러진 동료에게 달려간다
+            if (unit.RescueTarget != null)
+            {
+                MoveToRescue(unit, dt);
                 return;
             }
 
@@ -224,12 +330,63 @@ namespace LastArk.Systems.Combat
             if (defender.IsHero)
             {
                 defender.State = UnitState.Downed;
+                CancelRescueOrder(defender); // 구조하러 가던 중 쓰러지면 명령 취소
                 stepEvents.Add(new BattleEvent(Time, BattleEventType.Downed, attacker.Index, defender.Index));
             }
             else
             {
                 defender.State = UnitState.Dead;
                 stepEvents.Add(new BattleEvent(Time, BattleEventType.Killed, attacker.Index, defender.Index));
+            }
+        }
+
+        /// <summary>쓰러진 영웅의 구조 시간 확인. 위험 전투에서 시간을 넘기면 영구 사망.</summary>
+        private void UpdateDowned(BattleUnit unit)
+        {
+            if (!Rules.Lethal || Time - unit.DownedAtTime < balance.RescueTimeSeconds)
+            {
+                return;
+            }
+
+            unit.State = UnitState.Dead;
+            if (unit.RescuedBy != null)
+            {
+                unit.RescuedBy.RescueTarget = null;
+                unit.RescuedBy = null;
+            }
+
+            stepEvents.Add(new BattleEvent(Time, BattleEventType.Died, -1, unit.Index));
+        }
+
+        private void MoveToRescue(BattleUnit rescuer, float dt)
+        {
+            var target = rescuer.RescueTarget;
+            if (target.State != UnitState.Downed)
+            {
+                // 이미 사망했거나 다른 이유로 구조할 수 없게 됨
+                rescuer.RescueTarget = null;
+                target.RescuedBy = null;
+                return;
+            }
+
+            if ((target.Position - rescuer.Position).sqrMagnitude <= balance.RescueReachDistance * balance.RescueReachDistance)
+            {
+                target.State = UnitState.Rescued;
+                target.RescuedBy = null;
+                rescuer.RescueTarget = null;
+                stepEvents.Add(new BattleEvent(Time, BattleEventType.Rescued, rescuer.Index, target.Index));
+                return;
+            }
+
+            MoveToward(rescuer, target, 0f, dt);
+        }
+
+        private static void CancelRescueOrder(BattleUnit rescuer)
+        {
+            if (rescuer.RescueTarget != null)
+            {
+                rescuer.RescueTarget.RescuedBy = null;
+                rescuer.RescueTarget = null;
             }
         }
 
@@ -295,6 +452,8 @@ namespace LastArk.Systems.Combat
                 unit.Index = units.Count;
                 unit.Team = team;
                 unit.State = UnitState.Active;
+                unit.RescueTarget = null;
+                unit.RescuedBy = null;
                 unit.AttackCooldown = 0f;
                 unit.SkillCooldown = unit.Skill != null ? unit.Skill.Cooldown * balance.SkillInitialCooldownRatio : 0f;
 

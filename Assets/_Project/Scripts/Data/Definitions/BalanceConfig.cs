@@ -135,6 +135,40 @@ namespace LastArk.Data.Definitions
         [Tooltip("AGI 1당 이동 속도 증가 비율")]
         [SerializeField] private float moveSpeedPerAgi = 0.01f;
 
+        [Header("생존 (Phase 3, C6·C7)")]
+        [Tooltip("전투 불능 후 구조할 수 있는 시간(초). 넘기면 위험 전투에서 영구 사망")]
+        [SerializeField] private float rescueTimeSeconds = 15f;
+
+        [Tooltip("구조 명령 비용 (지휘 포인트)")]
+        [SerializeField] private int rescueCommandCost = 2;
+
+        [Tooltip("구조하러 간 영웅이 이 거리 안에 들어가면 구조 완료")]
+        [SerializeField] private float rescueReachDistance = 1.2f;
+
+        [Tooltip("전투 시작 지휘 포인트")]
+        [SerializeField] private int commandPointsStart = 5;
+
+        [Tooltip("지휘 포인트 최대치")]
+        [SerializeField] private int commandPointsMax = 10;
+
+        [Tooltip("지휘 포인트 1 회복에 걸리는 시간(초)")]
+        [SerializeField] private float commandPointRegenSeconds = 10f;
+
+        [Tooltip("중상 회복 시간(시간). 의무실 레벨 보정은 Phase 6")]
+        [SerializeField] private float heavyInjuryHours = 6f;
+
+        [Tooltip("경상 회복 시간(시간)")]
+        [SerializeField] private float lightInjuryHours = 1f;
+
+        public float RescueTimeSeconds => rescueTimeSeconds;
+        public int RescueCommandCost => rescueCommandCost;
+        public float RescueReachDistance => rescueReachDistance;
+        public int CommandPointsStart => commandPointsStart;
+        public int CommandPointsMax => commandPointsMax;
+        public float CommandPointRegenSeconds => commandPointRegenSeconds;
+        public float HeavyInjuryHours => heavyInjuryHours;
+        public float LightInjuryHours => lightInjuryHours;
+
         [Header("피해 공식 (Phase 3)")]
         [Tooltip("명중률 = 기본 + (명중 − 회피) × 계수, 최소~최대로 제한")]
         [SerializeField] private float hitChanceBase = 0.9f;

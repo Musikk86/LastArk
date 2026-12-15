@@ -42,6 +42,7 @@ namespace LastArk.Data.Runtime
 
         // 상태
         public HeroCondition condition = new HeroCondition();
+        public InjuryState injury = new InjuryState();
         public bool isAlive = true;
 
         // 기록
