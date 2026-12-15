@@ -1,10 +1,7 @@
 # TODO
 
-## 지금 (개발자 직접) — Phase 1 검증
-- [ ] Unity Hub 로그인 → Add → Add project from disk → `C:\Dev\LastArk` → 열기 (첫 Import 수 분)
-- [ ] Console 창 오류 확인 (Window > General > Console)
-- [ ] 메뉴 LastArk > Phase 1 설정 실행
-- [ ] Play 테스트 / 저장 테스트 / Test Runner (PROGRESS.md 완료 조건)
+## 지금 (개발자 직접)
+- [x] Phase 1 검증 (프로젝트 열기, 설정 메뉴, Play, 저장·복구, 테스트 9/9) — 2026-12-15 완료
 - [ ] GitHub Desktop: File > Add local repository > `C:\Dev\LastArk` → Publish repository (Private)
 
 ## 다음 (Claude, Phase 2 — 영웅 시스템)

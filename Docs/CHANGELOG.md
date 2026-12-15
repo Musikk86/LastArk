@@ -1,5 +1,8 @@
 # 변경 기록
 
+## 2026-12-15 (Phase 1 완료)
+- 에디터 검증 완료: Play 부팅·저장·불러오기·손상 파일 백업 복구, EditMode 테스트 9/9 통과
+
 ## 2026-12-15 (Phase 1 수정)
 - 버그 수정: "Phase 1 설정 실행" 후 Boot Scene의 GameBootstrap에 Database/Balance가 비어 Play 시 부팅이 멈추던 문제.
   원인: 새 Scene 생성 시 Unity가 막 만든 에셋을 메모리에서 내려 참조가 끊김. 해결: 마지막에 Boot Scene을 다시 열어 에셋을 새로 불러와 연결(기존 Scene도 메뉴 재실행으로 복구)

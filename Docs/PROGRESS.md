@@ -1,7 +1,7 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-15
-**현재 단계**: Phase 1 — 코드 작성·컴파일 확인 완료, **Unity 에디터에서 첫 실행·검증 대기**
+**현재 단계**: **Phase 1 완료** (GitHub Publish만 남음) → 다음 Phase 2 영웅 시스템
 
 ## 환경
 - 프로젝트 위치: `C:\Dev\LastArk` (Unity 6.6 `6000.6.12f1`, Universal 3D 템플릿)
@@ -21,14 +21,14 @@
 - [x] EditMode 테스트 9개 작성 (SaveServiceTests 6, CoreTests 3)
 - [x] compile-check.ps1로 Runtime/Editor/Tests 컴파일 오류 0 확인
 
-## 진행 중 — Phase 1 완료 조건 (ROADMAP.md)
+## Phase 1 완료 조건 (ROADMAP.md) — 2026-12-15 검증
 - [x] Unity Hub에서 프로젝트 열기 → 컴파일 오류 0 (Logs\Editor.log 확인, 2026-12-15)
 - [x] 메뉴 LastArk > Phase 1 설정 실행 → Scene 3개·에셋 2개 생성 확인
 - [x] 수정된 메뉴로 재실행 → Boot의 GameBootstrap에 Database/Balance 연결 확인 (Boot.unity에 GUID 연결됨)
 - [x] Play 시 Boot → Ark 이동, Boot count 증가 (로그: NewGame → Loaded → Loaded)
 - [x] 재실행 시 값 유지 (save.json: bootCount 3, gold 400, save.bak 생성 확인)
-- [ ] save.json 손상 시 백업 복구 — 실제 게임에서 확인 중 (save.json을 일부러 손상시킴, 원본은 별도 보관)
-- [ ] Test Runner에서 EditMode 테스트 전부 통과
+- [x] save.json 손상 시 백업 복구 (로그: RecoveredFromBackup, bootCount 3→4, 손상 파일 save.corrupt-*.json으로 보관)
+- [x] Test Runner EditMode 테스트 9/9 통과 (TestResults.xml)
 - [ ] GitHub에 Publish
 
 ## 확정된 결정
