@@ -111,6 +111,70 @@ namespace LastArk.Data.Definitions
         [SerializeField] private float powerAttackWeight = 1f;
         [SerializeField] private float powerDefenseWeight = 0.5f;
 
+        [Header("전투 진행 (Phase 3)")]
+        [Tooltip("전투 논리 1틱의 길이(초)")]
+        [SerializeField] private float battleTickSeconds = 0.1f;
+
+        [Tooltip("전투 제한 시간(초). 넘으면 시간 초과(패배)")]
+        [SerializeField] private float battleTimeLimitSeconds = 180f;
+
+        [Tooltip("스킬 첫 사용까지 대기 = 쿨타임 × 이 비율")]
+        [Range(0f, 1f)]
+        [SerializeField] private float skillInitialCooldownRatio = 0.5f;
+
+        [Tooltip("회복 스킬은 HP 비율이 이 값 이하인 아군에게만 쓴다")]
+        [Range(0f, 1f)]
+        [SerializeField] private float healThreshold = 0.7f;
+
+        [Tooltip("직업이 없거나 전투 설정이 없는 영웅의 기본 공격 사거리")]
+        [SerializeField] private float defaultMeleeRange = 1.2f;
+
+        [Tooltip("영웅 기본 이동 속도 (좌표 단위/초)")]
+        [SerializeField] private float heroBaseMoveSpeed = 2.5f;
+
+        [Tooltip("AGI 1당 이동 속도 증가 비율")]
+        [SerializeField] private float moveSpeedPerAgi = 0.01f;
+
+        [Header("피해 공식 (Phase 3)")]
+        [Tooltip("명중률 = 기본 + (명중 − 회피) × 계수, 최소~최대로 제한")]
+        [SerializeField] private float hitChanceBase = 0.9f;
+        [SerializeField] private float hitChancePerPoint = 0.005f;
+        [SerializeField] private float hitChanceMin = 0.6f;
+        [SerializeField] private float hitChanceMax = 0.99f;
+
+        [Tooltip("받는 피해 = 공격력 × 상수 / (상수 + 방어력)")]
+        [SerializeField] private float defenseConstant = 100f;
+
+        [Tooltip("치명타 피해 배율")]
+        [SerializeField] private float critDamageMultiplier = 1.5f;
+
+        [Tooltip("피해 무작위 폭 (0.05 = ±5%)")]
+        [Range(0f, 0.5f)]
+        [SerializeField] private float damageVariance = 0.05f;
+
+        public float BattleTickSeconds => battleTickSeconds;
+        public float BattleTimeLimitSeconds => battleTimeLimitSeconds;
+        public float SkillInitialCooldownRatio => skillInitialCooldownRatio;
+        public float HealThreshold => healThreshold;
+        public float DefaultMeleeRange => defaultMeleeRange;
+        public float HeroBaseMoveSpeed => heroBaseMoveSpeed;
+        public float MoveSpeedPerAgi => moveSpeedPerAgi;
+        public float HitChanceBase => hitChanceBase;
+        public float HitChancePerPoint => hitChancePerPoint;
+        public float HitChanceMin => hitChanceMin;
+        public float HitChanceMax => hitChanceMax;
+        public float DefenseConstant => defenseConstant;
+        public float CritDamageMultiplier => critDamageMultiplier;
+        public float DamageVariance => damageVariance;
+
+#if UNITY_EDITOR
+        /// <summary>테스트 전용: 피해 무작위 폭을 바꾼다 (0이면 항상 같은 피해).</summary>
+        public void EditorSetDamageVariance(float value)
+        {
+            damageVariance = value;
+        }
+#endif
+
         public float OfflineMaxHours => offlineMaxHours;
         public int LogMaxEntriesPerHero => logMaxEntriesPerHero;
 

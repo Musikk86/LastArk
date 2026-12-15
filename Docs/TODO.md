@@ -8,7 +8,8 @@
 - [x] Phase 2 전체 에디터 확인 — 2026-12-16 완료 (화면 은퇴 확인, 테스트 49/49)
 
 ## 다음 (Claude, Phase 3 — 전투 + 생존 기본, ROADMAP.md)
-- [ ] 1단계: 전투 로직(화면 없이) — BattleSimulator, DamageCalculator, UnitBrain(역할 5종), 몬스터 AI, 테스트
+- [x] 1단계: 전투 로직(화면 없이) — BattleSimulator, DamageCalculator, UnitBrain(역할 5종), 몬스터 AI, 테스트 (에디터 확인 대기)
+- [ ] 1단계 확인 후: 모의 전투 결과로 1단계 몬스터 수치 조정 (목표 승률은 개발자와 결정)
 - [ ] 2단계: 생존 — 전투 불능 → 구조 타이머 → 구조 명령(지휘 포인트) → 중상/사망, 후퇴, 위험 단계 전멸 시 영구 사망·추모관
 - [ ] 3단계: 파티 편성(5인, 전열/후열), StageDef 1개, Battle Scene 표시(캡슐 + HP바), 결과 화면
 

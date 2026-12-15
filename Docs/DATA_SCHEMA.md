@@ -83,13 +83,15 @@
 | 종류 | 폴더 | 주요 필드 |
 |---|---|---|
 | OriginDef 출신 | Origins | `birthStar`, `statWeights`(7종 비중), `startingJobId`, `preferredJobIds` |
-| JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위) |
+| JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위), 전투: `attackRange`, `damageType`(Physical/Magic), `skillId` |
+| SkillDef 스킬 | Skills | `effect`(Damage/Heal/Taunt), `target`(CurrentEnemy/EnemyLowestHp/AllyLowestHpRatio/Self), `damageType`, `cooldown`, `range`, `power`, `areaRadius`, `duration` |
+| MonsterDef 몬스터 | Monsters | `role`, `isBoss`, `maxHp`, `attack`, `damageType`, `physicalDefense`, `magicDefense`, `attackInterval`, `attackRange`, `moveSpeed`, `accuracy`, `evasion`, `critChance`, `skillId` |
 | PersonalityDef 성격 | Personalities | `weight`, `exclusiveWithIds`(함께 가질 수 없는 성격) |
 | TalentDef 재능 | Talents | `isPositive`, `weight` (효과는 Phase 5) |
 | NameTableDef 이름표 | Names | 세계 하나: `countries`, `maleNames`, `femaleNames`, `familyNames`, `familyNameFirst` |
 | SummonRateTable 소환 확률 | Summon | `starRates`(1성부터 %) — `summon_mvp`, `summon_standard` |
 
-MVP 기본값은 `MvpDataSet.cs`에 있고, 메뉴 **LastArk > Phase 2 데이터 생성**으로 에셋이 만들어진다(이미 있는 파일은 덮어쓰지 않음). 에셋을 추가·삭제하면 **LastArk > 데이터베이스 갱신**.
+MVP 기본값은 `MvpDataSet.cs`에 있고, 메뉴 **LastArk > MVP 데이터 생성**으로 에셋이 만들어진다(이미 있는 파일은 덮어쓰지 않고, 나중에 추가된 빈 필드만 채움 — 예: Phase 2에 만든 직업의 전투 설정). 에셋을 추가·삭제하면 **LastArk > 데이터베이스 갱신**.
 
 ## 정의 데이터 ID 규칙
 `{종류}_{영문소문자}` — 예: `job_swordsman`, `talent_sword_genius`, `pers_diligent`, `stage_001`, `mon_fallen_knight`, `item_iron_sword`

@@ -11,7 +11,8 @@ namespace LastArk.EditorTools
 {
     /// <summary>
     /// Phase 2 에디터 메뉴
-    /// - LastArk > Phase 2 데이터 생성 : MVP 기본 데이터(출신·직업·성격·재능·이름표·소환 확률) 에셋 생성
+    /// - LastArk > MVP 데이터 생성   : MVP 기본 데이터(출신·직업·성격·재능·이름표·소환 확률·스킬·몬스터) 에셋 생성
+    ///                                 이미 있는 파일은 덮어쓰지 않고, 새로 생긴 항목(예: 직업의 전투 설정)만 채운다
     /// - LastArk > 데이터베이스 갱신   : GameData 폴더의 모든 정의 데이터를 GameDatabase에 등록
     /// - LastArk > 테스트 > 영웅 10명 생성해 Console 출력
     /// </summary>
@@ -21,11 +22,12 @@ namespace LastArk.EditorTools
         private const string DatabasePath = GameDataRoot + "/GameDatabase.asset";
         private const string BalancePath = GameDataRoot + "/Balance/BalanceConfig.asset";
 
-        [MenuItem("LastArk/Phase 2 데이터 생성", priority = 1)]
+        [MenuItem("LastArk/MVP 데이터 생성", priority = 1)]
         public static void CreateMvpData()
         {
             var created = 0;
             var skipped = 0;
+            var filled = 0;
 
             foreach (var definition in MvpDataSet.CreateAll())
             {
@@ -34,8 +36,14 @@ namespace LastArk.EditorTools
                 var path = $"{folder}/{definition.Id}.asset";
 
                 // 이미 있는 파일은 덮어쓰지 않는다 (Inspector에서 고친 값 보호)
-                if (AssetDatabase.LoadAssetAtPath<DefinitionBase>(path) != null)
+                var existing = AssetDatabase.LoadAssetAtPath<DefinitionBase>(path);
+                if (existing != null)
                 {
+                    if (FillMissingFields(existing, definition))
+                    {
+                        filled++;
+                    }
+
                     Object.DestroyImmediate(definition);
                     skipped++;
                     continue;
@@ -47,7 +55,20 @@ namespace LastArk.EditorTools
 
             AssetDatabase.SaveAssets();
             RefreshDatabase();
-            Debug.Log($"[LastArk] Phase 2 데이터 생성 완료: 새로 만든 파일 {created}개, 이미 있어서 건너뜀 {skipped}개");
+            Debug.Log($"[LastArk] MVP 데이터 생성 완료: 새로 만든 파일 {created}개, 이미 있어서 건너뜀 {skipped}개 (그중 빈 항목 채움 {filled}개)");
+        }
+
+        /// <summary>예전 단계에서 만든 에셋에 나중에 추가된 필드가 비어 있으면 MVP 기본값으로 채운다.</summary>
+        private static bool FillMissingFields(DefinitionBase existing, DefinitionBase defaults)
+        {
+            if (existing is JobDef job && defaults is JobDef jobDefaults && !job.HasCombatSettings)
+            {
+                job.EditorSetupCombat(jobDefaults.AttackRange, jobDefaults.DamageType, jobDefaults.SkillId);
+                EditorUtility.SetDirty(job);
+                return true;
+            }
+
+            return false;
         }
 
         [MenuItem("LastArk/데이터베이스 갱신", priority = 2)]
@@ -105,7 +126,7 @@ namespace LastArk.EditorTools
             var balance = AssetDatabase.LoadAssetAtPath<BalanceConfig>(BalancePath);
             if (database == null || balance == null || !database.TryGet<SummonRateTable>("summon_mvp", out var rates))
             {
-                Debug.LogError("[LastArk] 데이터가 없습니다. 먼저 LastArk > Phase 2 데이터 생성을 해 주세요.");
+                Debug.LogError("[LastArk] 데이터가 없습니다. 먼저 LastArk > MVP 데이터 생성을 해 주세요.");
                 return;
             }
 
@@ -168,6 +189,8 @@ namespace LastArk.EditorTools
                 case TalentDef _: return "Talents";
                 case NameTableDef _: return "Names";
                 case SummonRateTable _: return "Summon";
+                case SkillDef _: return "Skills";
+                case MonsterDef _: return "Monsters";
                 default: return "Misc";
             }
         }

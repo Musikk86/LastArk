@@ -125,6 +125,7 @@ Assets/ThirdParty/               외부·무료 에셋 (출처·라이선스 기
 `GameBootstrap`, `ArkUiRoot`, `TopBarView`, `ConfirmDialog`, `HeroListView`, `HeroDetailView`, `SummonView`, `HallOfFameView`, `PartyEditView`, `StageSelectView`, `BattleView`(BattleSimulator 결과를 그림), `BattleUnitView`(유닛 1명 표시, 오브젝트 풀링), `BattleHudView`(명령 버튼, 구조 타이머), `MemorialView`, `BaseView`
 
 ## 5. 전투 구조
+**Phase 3 1단계 구현 (`Systems/Combat`)**: `BattleSimulator`(틱 진행·승패) → 매 틱 각 유닛이 `UnitBrain.Think`로 행동 선택(스킬 → 공격 대상 → 공격/이동) → `DamageCalculator`로 판정. 유닛은 `BattleUnit`(영웅·몬스터 공용, `BattleUnitFactory`로 생성). 일어난 일은 `StepEvents`(`BattleEvent` 구조체)로 화면에 전달. 아군·적을 번갈아 행동시킨다. 전투 불능 영웅은 `Downed` 상태로 남고 구조·사망은 2단계.
 - `BattleSimulator`가 고정 간격(예: 0.1초)으로 논리 틱을 진행 → `BattleView`는 결과를 보간해 표시.
 - 장점: 화면 없이 테스트 가능, 같은 로직으로 **오프라인 반복 사냥 결과 계산**과 **추후 비동기 PvP 서버 검증**에 재사용.
 - 처음에는 Unity 물리/NavMesh 없이 2D 평면 좌표 이동으로 단순하게 구현.
