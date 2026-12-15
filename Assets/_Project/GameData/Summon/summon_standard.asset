@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f7bacbac2224a44ca79d2d4253bb8fc, type: 3}
+  m_Name: summon_standard
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.SummonRateTable
+  id: summon_standard
+  displayName: "\uC815\uC2DD \uC18C\uD658 \uD655\uB960"
+  description: "1\uC131 50% / 2\uC131 30% / 3\uC131 15% / 4\uC131 4% / 5\uC131 1%"
+  starRates:
+  - 50
+  - 30
+  - 15
+  - 4
+  - 1

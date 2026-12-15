@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5418975d87fa324db23fa646f2e4361, type: 3}
+  m_Name: origin_wizard
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.OriginDef
+  id: origin_wizard
+  displayName: "\uB9C8\uBC95\uC0AC"
+  description: "\uC815\uC2DD\uC73C\uB85C \uB9C8\uBC95\uC744 \uC775\uD78C \uB9C8\uBC95\uC0AC."
+  birthStar: 3
+  statWeights:
+    str: 0.6
+    agi: 0.9
+    vit: 0.8
+    intel: 1.7
+    sen: 1.1
+    wil: 1.3
+    luk: 1
+  startingJobId: job_mage
+  preferredJobIds:
+  - job_mage

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1ea86cbf43ec56439f65aa64fdff9c7, type: 3}
+  m_Name: talent_mana_affinity
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.TalentDef
+  id: talent_mana_affinity
+  displayName: "\uB9C8\uB825 \uCE5C\uD654"
+  description: "\uB9C8\uBC95\uC744 \uB354 \uBE68\uB9AC \uBC30\uC6B4\uB2E4."
+  isPositive: 1
+  weight: 1
