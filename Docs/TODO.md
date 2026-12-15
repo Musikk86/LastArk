@@ -5,13 +5,19 @@
 - [ ] GitHub Desktop: File > Add local repository > `C:\Dev\LastArk` → Publish repository (Private)
 
 - [x] Phase 2 1단계 에디터 확인 — 2026-12-15 완료 (에셋 34개, 테스트 24/24)
+- [x] Phase 2 전체 에디터 확인 — 2026-12-16 완료 (화면 은퇴 확인, 테스트 49/49)
 
-## 다음 (Claude, Phase 2 — 영웅 시스템)
+## 다음 (Claude, Phase 3 — 전투 + 생존 기본, ROADMAP.md)
+- [ ] 1단계: 전투 로직(화면 없이) — BattleSimulator, DamageCalculator, UnitBrain(역할 5종), 몬스터 AI, 테스트
+- [ ] 2단계: 생존 — 전투 불능 → 구조 타이머 → 구조 명령(지휘 포인트) → 중상/사망, 후퇴, 위험 단계 전멸 시 영구 사망·추모관
+- [ ] 3단계: 파티 편성(5인, 전열/후열), StageDef 1개, Battle Scene 표시(캡슐 + HP바), 결과 화면
+
+## 완료 (Phase 2 — 영웅 시스템, 2026-12-16)
 - [x] Def: OriginDef(1~3성 출신 9종), JobDef 6종(무직 포함), PersonalityDef 5종, TalentDef 10종, NameTableDef 2개, SummonRateTable 2개
 - [x] HeroData / StatBlock 등 런타임 데이터 (SaveData에 heroes 추가)
 - [x] HeroFactory, StatCalculator + 테스트
 - [x] 2단계: SummonService(소환석 소모·보유 한도), 단순 은퇴·명예의 전당, 테스트 — 2026-12-16 에디터 검증, 41/41
-- [x] 3단계: 소환·영웅 목록·상세·명예의 전당 UI (에디터 확인 대기)
+- [x] 3단계: 소환·영웅 목록·상세·명예의 전당 UI — 2026-12-16 에디터 검증
 - [ ] 이후: 모바일 Safe Area(노치) 대응, 영웅 수가 많아지면 재사용 스크롤
 
 ## 결정 필요
