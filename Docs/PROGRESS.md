@@ -1,8 +1,8 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-15
-**현재 단계**: **Phase 3 전투 + 생존 기본 — 1단계(전투 로직) 코드 완료, 에디터 확인 대기**
-- 1단계: 전투 로직 (BattleSimulator·UnitBrain·DamageCalculator, 스킬 5·몬스터 3) ← 지금
+**현재 단계**: **Phase 3 전투 + 생존 기본 — 1단계 완료(에디터 검증), 다음 2단계 (C7 결정 필요)**
+- 1단계: 전투 로직 (BattleSimulator·UnitBrain·DamageCalculator, 스킬 5·몬스터 3) ✅ (2026-12-16)
 - 2단계: 생존 (구조 타이머·구조 명령·중상/사망·후퇴·추모관) — 시작 전 C7 결정 필요
 - 3단계: 파티 편성·전투 화면·결과 화면
 
@@ -13,7 +13,7 @@
 - [x] DamageCalculator, BattleUnit/BattleUnitFactory, UnitBrain(역할별 + 도발·회복), BattleSimulator(틱·승패·이벤트)
 - [x] 메뉴 LastArk > 테스트 > 모의 전투 100회
 - [x] 테스트 20개 추가(DamageCalculatorTests 8, BattleSimulatorTests 12) → 총 69개, compile-check 통과
-- [ ] 에디터 확인: MVP 데이터 생성 → 모의 전투 100회 결과 → Test Runner 69/69
+- [x] 에디터 확인 (2026-12-16): MVP 데이터 생성(새 파일 8, 직업 전투 설정 채움 6, 정의 42개 등록), 모의 전투 100회 = 승리 100 / 평균 15.6초 / 평균 생존 4.6명 / 계산 20ms, Test Runner 69/69
 
 이전 단계: **Phase 2 영웅 시스템 완료 (2026-12-16)**
 - 1단계: 데이터·영웅 생성 ✅ (2026-12-15)
