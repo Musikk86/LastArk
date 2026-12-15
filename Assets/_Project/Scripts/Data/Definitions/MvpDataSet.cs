@@ -1,0 +1,182 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace LastArk.Data.Definitions
+{
+    /// <summary>
+    /// MVP 기본 데이터 묶음 (에디터 전용).
+    /// - 에디터 메뉴 "LastArk > Phase 2 데이터 생성"이 이것으로 에셋 파일을 만든다.
+    /// - 자동 테스트도 같은 데이터를 메모리에 만들어 사용한다.
+    /// 에셋이 만들어진 뒤에는 Inspector에서 값을 고치면 되고, 이 파일은 "처음 값"의 기록이다.
+    /// </summary>
+    public static class MvpDataSet
+    {
+        public static List<DefinitionBase> CreateAll()
+        {
+            var all = new List<DefinitionBase>();
+            all.AddRange(CreateJobs());
+            all.AddRange(CreateOrigins());
+            all.AddRange(CreatePersonalities());
+            all.AddRange(CreateTalents());
+            all.AddRange(CreateNameTables());
+            all.AddRange(CreateSummonRateTables());
+            return all;
+        }
+
+        public static List<JobDef> CreateJobs()
+        {
+            return new List<JobDef>
+            {
+                Job(JobDef.NoneId, "무직", "아직 직업이 없다. 훈련과 경험으로 직업을 얻는다.", CombatRole.None, 0),
+                Job("job_swordsman", "검사", "검을 다루는 근접 전투 직업.", CombatRole.Melee, 1),
+                Job("job_shield_knight", "방패기사", "방패로 동료를 지키며 적의 공격을 받아낸다.", CombatRole.Tank, 1),
+                Job("job_archer", "궁수", "활로 멀리서 적을 공격한다.", CombatRole.Ranged, 1),
+                Job("job_mage", "마법사", "마력으로 강력한 원거리 공격을 한다.", CombatRole.Caster, 1),
+                Job("job_cleric", "성직자", "동료를 치유하고 보호한다.", CombatRole.Healer, 1)
+            };
+        }
+
+        public static List<OriginDef> CreateOrigins()
+        {
+            // 능력치 비중 순서: 근력, 민첩, 체력, 지능, 감각, 정신, 행운
+            return new List<OriginDef>
+            {
+                Origin("origin_farmer", "농부", "땅을 일구며 살아온 평범한 농부.", 1,
+                    new StatWeights(1.3f, 0.9f, 1.4f, 0.7f, 1.0f, 1.1f, 0.9f), null,
+                    "job_shield_knight", "job_cleric"),
+                Origin("origin_miner", "광부", "어두운 갱도에서 곡괭이를 휘두르던 광부.", 1,
+                    new StatWeights(1.5f, 0.8f, 1.4f, 0.6f, 1.0f, 1.1f, 0.8f), null,
+                    "job_swordsman", "job_shield_knight"),
+                Origin("origin_beggar", "거지", "거리에서 눈치와 운으로 살아남은 떠돌이.", 1,
+                    new StatWeights(0.8f, 1.3f, 0.9f, 0.9f, 1.3f, 1.0f, 1.4f), null,
+                    "job_archer", "job_swordsman"),
+                Origin("origin_hunter", "사냥꾼", "숲에서 짐승을 쫓던 사냥꾼.", 2,
+                    new StatWeights(1.0f, 1.4f, 1.0f, 0.7f, 1.5f, 0.9f, 1.0f), null,
+                    "job_archer"),
+                Origin("origin_guard", "경비병", "성문을 지키던 병사.", 2,
+                    new StatWeights(1.3f, 1.0f, 1.4f, 0.7f, 1.1f, 1.1f, 0.8f), null,
+                    "job_shield_knight", "job_swordsman"),
+                Origin("origin_apprentice", "견습 마법사", "마탑에서 수련하던 견습생.", 2,
+                    new StatWeights(0.7f, 0.9f, 0.8f, 1.6f, 1.1f, 1.3f, 1.0f), null,
+                    "job_mage", "job_cleric"),
+                Origin("origin_mercenary", "용병", "돈을 받고 전장을 떠돌던 용병.", 3,
+                    new StatWeights(1.4f, 1.2f, 1.2f, 0.7f, 1.1f, 0.9f, 1.0f), "job_swordsman",
+                    "job_swordsman", "job_archer"),
+                Origin("origin_knight", "기사", "영주에게 충성을 맹세했던 기사.", 3,
+                    new StatWeights(1.3f, 0.9f, 1.5f, 0.8f, 1.0f, 1.3f, 0.7f), "job_shield_knight",
+                    "job_shield_knight", "job_swordsman"),
+                Origin("origin_wizard", "마법사", "정식으로 마법을 익힌 마법사.", 3,
+                    new StatWeights(0.6f, 0.9f, 0.8f, 1.7f, 1.1f, 1.3f, 1.0f), "job_mage",
+                    "job_mage")
+            };
+        }
+
+        public static List<PersonalityDef> CreatePersonalities()
+        {
+            return new List<PersonalityDef>
+            {
+                Personality("pers_diligent", "성실함", "시키지 않아도 스스로 추가 훈련을 한다.", "pers_lazy"),
+                Personality("pers_lazy", "게으름", "훈련을 피하고 휴식을 좋아한다.", "pers_diligent"),
+                Personality("pers_aggressive", "호전적", "대련을 신청하고 전투에 적극적이다."),
+                Personality("pers_loyal", "충직함", "관리자의 명령을 잘 따른다.", "pers_rebellious"),
+                Personality("pers_rebellious", "반항적", "마음에 들지 않는 명령은 거부할 수 있다.", "pers_loyal")
+            };
+        }
+
+        public static List<TalentDef> CreateTalents()
+        {
+            return new List<TalentDef>
+            {
+                Talent("talent_sword_genius", "검술의 천재", "검술 숙련도를 더 빨리 얻는다.", true, 1f),
+                Talent("talent_born_commander", "타고난 지휘관", "파티 전체의 전투 효율이 오른다.", true, 0.6f),
+                Talent("talent_mana_affinity", "마력 친화", "마법을 더 빨리 배운다.", true, 1f),
+                Talent("talent_indomitable", "불굴", "쓰러지기 직전에 전투 능력이 오른다.", true, 0.8f),
+                Talent("talent_absolute_sense", "절대감각", "함정과 기습을 알아챈다.", true, 0.7f),
+                Talent("talent_smith_hands", "대장장이의 손", "만드는 장비의 품질이 좋아진다.", true, 1f),
+                Talent("talent_survival_instinct", "생존 본능", "치명적인 상황에서 살아남을 확률이 오른다.", true, 0.8f),
+                Talent("talent_late_bloomer", "대기만성", "일정 레벨 이후 성장률이 크게 오른다.", true, 0.7f),
+                Talent("talent_frail", "허약 체질", "체력이 잘 오르지 않는다.", false, 1f),
+                Talent("talent_unlucky", "불운", "좀처럼 운이 따르지 않는다.", false, 1f)
+            };
+        }
+
+        public static List<NameTableDef> CreateNameTables()
+        {
+            var valmora = ScriptableObject.CreateInstance<NameTableDef>();
+            valmora.name = "names_valmora";
+            valmora.EditorSetBasics("names_valmora", "발모라 대륙", "기사와 왕국의 땅. 원인 모를 잿빛 안개에 삼켜졌다.");
+            valmora.EditorSetup(false,
+                new[] { "아스텔 왕국", "로덴 공국", "카르세 자유도시" },
+                new[] { "에런", "카일", "루벤", "다리엔", "토마스", "벨릭", "오스윈", "하랄", "레온", "시몬" },
+                new[] { "엘리스", "마렌", "세라", "리아나", "이벳", "노라", "카트린", "헬가", "로웨나", "미라" },
+                new[] { "그레이", "하트윈", "블랙우드", "스톤", "애시퍼드", "몰튼", "브라이스", "윈터" });
+
+            var cheongun = ScriptableObject.CreateInstance<NameTableDef>();
+            cheongun.name = "names_cheongun";
+            cheongun.EditorSetBasics("names_cheongun", "청운 대륙", "무인과 도사의 땅. 하늘이 갈라지며 무너졌다.");
+            cheongun.EditorSetup(true,
+                new[] { "청운국", "화련국", "북진국" },
+                new[] { "진혁", "무영", "서진", "태오", "한결", "도윤", "이현", "강후" },
+                new[] { "연화", "수아", "설린", "하윤", "미령", "서하", "은비", "가람" },
+                new[] { "백", "한", "서", "진", "연", "강", "윤", "류" });
+
+            return new List<NameTableDef> { valmora, cheongun };
+        }
+
+        public static List<SummonRateTable> CreateSummonRateTables()
+        {
+            var mvp = ScriptableObject.CreateInstance<SummonRateTable>();
+            mvp.name = "summon_mvp";
+            mvp.EditorSetBasics("summon_mvp", "MVP 소환 확률", "1성 55% / 2성 33% / 3성 12% (C5)");
+            mvp.EditorSetup(55f, 33f, 12f);
+
+            var standard = ScriptableObject.CreateInstance<SummonRateTable>();
+            standard.name = "summon_standard";
+            standard.EditorSetBasics("summon_standard", "정식 소환 확률", "1성 50% / 2성 30% / 3성 15% / 4성 4% / 5성 1%");
+            standard.EditorSetup(50f, 30f, 15f, 4f, 1f);
+
+            return new List<SummonRateTable> { mvp, standard };
+        }
+
+        private static JobDef Job(string id, string displayName, string description, CombatRole role, int tier)
+        {
+            var job = ScriptableObject.CreateInstance<JobDef>();
+            job.name = id;
+            job.EditorSetBasics(id, displayName, description);
+            job.EditorSetup(role, tier);
+            return job;
+        }
+
+        private static OriginDef Origin(string id, string displayName, string description, int star,
+            StatWeights weights, string startingJob, params string[] preferredJobs)
+        {
+            var origin = ScriptableObject.CreateInstance<OriginDef>();
+            origin.name = id;
+            origin.EditorSetBasics(id, displayName, description);
+            origin.EditorSetup(star, weights, startingJob, preferredJobs);
+            return origin;
+        }
+
+        private static PersonalityDef Personality(string id, string displayName, string description,
+            params string[] exclusiveWith)
+        {
+            var personality = ScriptableObject.CreateInstance<PersonalityDef>();
+            personality.name = id;
+            personality.EditorSetBasics(id, displayName, description);
+            personality.EditorSetup(1f, exclusiveWith);
+            return personality;
+        }
+
+        private static TalentDef Talent(string id, string displayName, string description, bool positive,
+            float weight)
+        {
+            var talent = ScriptableObject.CreateInstance<TalentDef>();
+            talent.name = id;
+            talent.EditorSetBasics(id, displayName, description);
+            talent.EditorSetup(positive, weight);
+            return talent;
+        }
+    }
+}
+#endif

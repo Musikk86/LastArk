@@ -1,7 +1,10 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-15
-**현재 단계**: **Phase 1 완료** (GitHub Publish만 남음) → 다음 Phase 2 영웅 시스템
+**현재 단계**: **Phase 2 영웅 시스템 — 1단계(데이터·영웅 생성) 코드 완료, 에디터 확인 대기**
+- 1단계: 데이터·영웅 생성 ← 지금 (에디터 확인 필요)
+- 2단계: 소환·저장 (SummonService, 보유 한도, 단순 은퇴, 명예의 전당)
+- 3단계: 화면 (소환, 목록, 상세)
 
 ## 환경
 - 프로젝트 위치: `C:\Dev\LastArk` (Unity 6.6 `6000.6.12f1`, Universal 3D 템플릿)
@@ -20,6 +23,16 @@
       ArkDebugView(임시 확인 화면), 에디터 메뉴 "LastArk > Phase 1 설정 실행", Play 시 Boot부터 시작
 - [x] EditMode 테스트 9개 작성 (SaveServiceTests 6, CoreTests 3)
 - [x] compile-check.ps1로 Runtime/Editor/Tests 컴파일 오류 0 확인
+
+## Phase 2 1단계 (2026-12-15 코드 작성)
+- [x] 런타임 데이터: HeroData, StatBlock, StatGrowth, Potential, Gender, TalentState, HeroCondition, SaveData.heroes
+- [x] 정의 데이터: OriginDef, JobDef, PersonalityDef, TalentDef, NameTableDef, SummonRateTable (+ DefinitionBase에 표시 이름·설명)
+- [x] BalanceConfig: 잠재력·능력치 합계·성장·나이·성격/재능 개수·충성도·파생 능력치 계수
+- [x] HeroFactory(영웅 생성), StatCalculator(능력치·전투력), WeightedRandom
+- [x] 에디터 메뉴: Phase 2 데이터 생성 / 데이터베이스 갱신 / 테스트 > 영웅 10명 생성
+- [x] 테스트 추가: HeroFactoryTests 12개(값 3개 포함), StatCalculatorTests 3개 → 총 24개
+- [x] compile-check: 게임 빌드·에디터·테스트 모두 오류 0
+- [ ] 에디터 확인: 메뉴 실행 → 에셋 생성, Console에 영웅 10명, Test Runner 24/24
 
 ## Phase 1 완료 조건 (ROADMAP.md) — 2026-12-15 검증
 - [x] Unity Hub에서 프로젝트 열기 → 컴파일 오류 0 (Logs\Editor.log 확인, 2026-12-15)

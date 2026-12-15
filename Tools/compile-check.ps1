@@ -29,9 +29,10 @@ $unityEditor = Get-ChildItem "$ed\Managed\UnityEngine" -Filter "UnityEditor*.dll
 $nunit = Get-ChildItem "$ed\Resources\PackageManager\BuiltInPackages\com.unity.ext.nunit" -Recurse -Filter nunit.framework.dll | Select-Object -First 1 -ExpandProperty FullName
 
 $failed = $false
-function Invoke-Csc($name, $sources, $refs) {
+function Invoke-Csc($name, $sources, $refs, $defines = "") {
     $rsp = Join-Path $out "$name.rsp"
     $lines = @("-nologo", "-nostdlib", "-target:library", "-langversion:9.0", "-nowarn:1701,1702,0649", "-out:$(Join-Path $out "$name.dll")")
+    if ($defines) { $lines += "-define:$defines" }
     $lines += $refs | ForEach-Object { "-r:`"$_`"" }
     $lines += $sources | ForEach-Object { "`"$_`"" }
     Set-Content -Path $rsp -Value $lines -Encoding utf8
@@ -42,12 +43,16 @@ function Invoke-Csc($name, $sources, $refs) {
 
 $scripts = "$project\Assets\_Project\Scripts"
 $runtimeSrc = Get-ChildItem $scripts -Recurse -Filter *.cs | Where-Object { $_.FullName -notlike "$scripts\Editor\*" } | ForEach-Object FullName
-Invoke-Csc "LastArk.Runtime" $runtimeSrc ($baseRefs + $unityEngine + $newtonsoft)
+# 1) 게임 빌드 설정 (UNITY_EDITOR 없음): 에디터 전용 코드가 빌드를 깨지 않는지 확인
+Invoke-Csc "LastArk.Runtime.Player" $runtimeSrc ($baseRefs + $unityEngine + $newtonsoft)
+
+# 2) 에디터 설정 (UNITY_EDITOR 있음): 에디터 도구와 테스트가 이것을 참조한다
+Invoke-Csc "LastArk.Runtime" $runtimeSrc ($baseRefs + $unityEngine + $newtonsoft) "UNITY_EDITOR"
 
 $editorSrc = Get-ChildItem "$scripts\Editor" -Recurse -Filter *.cs | ForEach-Object FullName
-Invoke-Csc "LastArk.Editor" $editorSrc ($baseRefs + $unityEngine + $unityEditor + $newtonsoft + (Join-Path $out "LastArk.Runtime.dll"))
+Invoke-Csc "LastArk.Editor" $editorSrc ($baseRefs + $unityEngine + $unityEditor + $newtonsoft + (Join-Path $out "LastArk.Runtime.dll")) "UNITY_EDITOR"
 
 $testSrc = @(Get-ChildItem "$project\Assets\_Project\Tests" -Recurse -Filter *.cs | ForEach-Object FullName) + "$PSScriptRoot\CompileCheckStubs\LogAssertStub.cs"
-Invoke-Csc "LastArk.Tests" $testSrc ($baseRefs + $unityEngine + $newtonsoft + $nunit + (Join-Path $out "LastArk.Runtime.dll"))
+Invoke-Csc "LastArk.Tests" $testSrc ($baseRefs + $unityEngine + $newtonsoft + $nunit + (Join-Path $out "LastArk.Runtime.dll")) "UNITY_EDITOR"
 
 if ($failed) { exit 1 }

@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 
 namespace LastArk.Data.Runtime
 {
     /// <summary>
     /// 저장 파일의 최상위 구조. 필드 구성은 Docs/DATA_SCHEMA.md를 따른다.
     /// 필드 이름을 바꾸거나 지울 때는 CurrentVersion을 올리고 SaveMigrations에 변환 코드를 추가한다.
+    /// (새 필드를 "추가"만 할 때는 옛 저장 파일에 없으면 기본값이 들어가므로 버전을 올리지 않아도 된다.)
     /// </summary>
     [Serializable]
     public sealed class SaveData
@@ -18,6 +20,9 @@ namespace LastArk.Data.Runtime
 
         public PlayerData player = new PlayerData();
         public BaseData baseData = new BaseData();
+
+        /// <summary>보유 중인(살아 있는) 영웅.</summary>
+        public List<HeroData> heroes = new List<HeroData>();
 
         public static SaveData CreateNew(long nowUtc)
         {

@@ -21,7 +21,10 @@ namespace LastArk.Systems.Save
         {
             Formatting = Formatting.Indented,
             // 기본값으로 채워진 목록/사전에 저장 내용이 "합쳐지지" 않고 교체되도록 한다.
-            ObjectCreationHandling = ObjectCreationHandling.Replace
+            ObjectCreationHandling = ObjectCreationHandling.Replace,
+            // 열거형(성별, 잠재력 등)을 숫자가 아닌 글자("Male", "SS")로 저장한다.
+            // 나중에 열거형 순서가 바뀌어도 저장 파일이 깨지지 않는다.
+            Converters = { new Newtonsoft.Json.Converters.StringEnumConverter() }
         };
 
         private readonly ISaveStorage storage;

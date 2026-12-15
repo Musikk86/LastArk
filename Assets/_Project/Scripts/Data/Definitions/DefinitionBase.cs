@@ -11,6 +11,25 @@ namespace LastArk.Data.Definitions
         [Tooltip("고유 키. 저장 파일에 이 값이 기록되므로 한번 정하면 바꾸지 않는다.")]
         [SerializeField] private string id;
 
+        [Tooltip("게임 화면에 표시되는 이름")]
+        [SerializeField] private string displayName;
+
+        [Tooltip("설명")]
+        [TextArea]
+        [SerializeField] private string description;
+
         public string Id => id;
+        public string DisplayName => displayName;
+        public string Description => description;
+
+#if UNITY_EDITOR
+        /// <summary>에디터 도구·테스트 전용: 기본 정보를 설정한다.</summary>
+        public void EditorSetBasics(string newId, string newDisplayName, string newDescription = "")
+        {
+            id = newId;
+            displayName = newDisplayName;
+            description = newDescription;
+        }
+#endif
     }
 }

@@ -24,8 +24,99 @@ namespace LastArk.Data.Definitions
         [Tooltip("영웅별로 보관할 일반 기록 최대 개수 (중요 기록은 제외)")]
         [SerializeField] private int logMaxEntriesPerHero = 100;
 
+        [Header("영웅 생성 - 잠재력 (F, E, D, C, B, A, S, SS, SSS 순서)")]
+        [Tooltip("잠재력 등급별 생성 확률(%)")]
+        [SerializeField] private float[] potentialRates = { 10f, 18f, 22f, 20f, 14f, 9f, 5f, 1.6f, 0.4f };
+
+        [Tooltip("잠재력 등급별 성장률 배율")]
+        [SerializeField] private float[] potentialGrowthMultipliers = { 0.6f, 0.75f, 0.9f, 1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f };
+
+        [Header("영웅 생성 - 초기 능력치 (1성부터 순서대로)")]
+        [Tooltip("태생 등급별 기본 능력치 7종 합계 최소값")]
+        [SerializeField] private int[] baseStatTotalMin = { 35, 45, 55, 65, 75 };
+
+        [Tooltip("태생 등급별 기본 능력치 7종 합계 최대값")]
+        [SerializeField] private int[] baseStatTotalMax = { 45, 55, 65, 75, 85 };
+
+        [Tooltip("잠재력 C 기준, 레벨 1당 능력치 1종의 평균 성장량")]
+        [SerializeField] private float baseGrowthPerLevel = 1f;
+
+        [Tooltip("능력치 분배·성장률에 섞는 무작위 폭 (0.15 = ±15%)")]
+        [Range(0f, 0.5f)]
+        [SerializeField] private float statRandomSpread = 0.15f;
+
+        [Header("영웅 생성 - 기타")]
+        [SerializeField] private int heroAgeMin = 16;
+        [SerializeField] private int heroAgeMax = 45;
+
+        [Tooltip("성격 개수별 확률: [1개, 2개, 3개]")]
+        [SerializeField] private float[] personalityCountRates = { 60f, 35f, 5f };
+
+        [Tooltip("재능 개수별 확률: [0개, 1개, 2개]")]
+        [SerializeField] private float[] talentCountRates = { 40f, 45f, 15f };
+
+        [Tooltip("소환 직후 충성도")]
+        [Range(0, 100)]
+        [SerializeField] private int initialLoyalty = 50;
+
+        [Header("파생 능력치 공식 (Docs/BALANCE.md)")]
+        [SerializeField] private float hpBase = 100f;
+        [SerializeField] private float hpPerVit = 12f;
+        [SerializeField] private float hpPerLevel = 8f;
+        [SerializeField] private float physicalAttackPerStr = 2f;
+        [SerializeField] private float magicAttackPerInt = 2.2f;
+        [SerializeField] private float physicalDefensePerVit = 1f;
+        [SerializeField] private float magicDefensePerWil = 1f;
+        [Tooltip("기본 공격 간격(초)")]
+        [SerializeField] private float baseAttackInterval = 1.5f;
+        [Tooltip("AGI 1당 공격속도 증가 비율")]
+        [SerializeField] private float attackSpeedPerAgi = 0.01f;
+        [SerializeField] private float critChanceBase = 0.05f;
+        [SerializeField] private float critChancePerLuk = 0.002f;
+        [Tooltip("전투력 = HP×가중치 + 공격력×가중치 + 방어력×가중치")]
+        [SerializeField] private float powerHpWeight = 0.1f;
+        [SerializeField] private float powerAttackWeight = 1f;
+        [SerializeField] private float powerDefenseWeight = 0.5f;
+
         public float OfflineMaxHours => offlineMaxHours;
         public int LogMaxEntriesPerHero => logMaxEntriesPerHero;
+
+        public float[] PotentialRates => potentialRates;
+        public float BaseGrowthPerLevel => baseGrowthPerLevel;
+        public float StatRandomSpread => statRandomSpread;
+        public int HeroAgeMin => heroAgeMin;
+        public int HeroAgeMax => heroAgeMax;
+        public float[] PersonalityCountRates => personalityCountRates;
+        public float[] TalentCountRates => talentCountRates;
+        public int InitialLoyalty => initialLoyalty;
+
+        public float HpBase => hpBase;
+        public float HpPerVit => hpPerVit;
+        public float HpPerLevel => hpPerLevel;
+        public float PhysicalAttackPerStr => physicalAttackPerStr;
+        public float MagicAttackPerInt => magicAttackPerInt;
+        public float PhysicalDefensePerVit => physicalDefensePerVit;
+        public float MagicDefensePerWil => magicDefensePerWil;
+        public float BaseAttackInterval => baseAttackInterval;
+        public float AttackSpeedPerAgi => attackSpeedPerAgi;
+        public float CritChanceBase => critChanceBase;
+        public float CritChancePerLuk => critChancePerLuk;
+        public float PowerHpWeight => powerHpWeight;
+        public float PowerAttackWeight => powerAttackWeight;
+        public float PowerDefenseWeight => powerDefenseWeight;
+
+        public float GetPotentialGrowthMultiplier(int potentialIndex)
+        {
+            return potentialGrowthMultipliers[Mathf.Clamp(potentialIndex, 0, potentialGrowthMultipliers.Length - 1)];
+        }
+
+        /// <summary>태생 등급(1~5)의 기본 능력치 합계 범위.</summary>
+        public void GetBaseStatTotalRange(int birthStar, out int min, out int max)
+        {
+            var index = Mathf.Clamp(birthStar - 1, 0, baseStatTotalMin.Length - 1);
+            min = baseStatTotalMin[index];
+            max = baseStatTotalMax[Mathf.Clamp(index, 0, baseStatTotalMax.Length - 1)];
+        }
 
         /// <summary>거점 레벨에 따른 영웅 보유 한도.</summary>
         public int GetHeroCap(int baseLevel)

@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 2026-12-15 (Phase 2 1단계: 영웅 데이터·생성)
+- 런타임 데이터: HeroData와 능력치(StatBlock·StatGrowth), 잠재력·성별 enum, 재능 상태, 상태 지표. SaveData에 heroes 추가(필드 추가라 버전 1 유지)
+- 저장: enum을 글자로 저장(StringEnumConverter)
+- 정의 데이터: 출신·직업·성격·재능·이름표·소환 확률 ScriptableObject, DefinitionBase에 표시 이름·설명 추가, GameDatabase.GetAll
+- BalanceConfig: 영웅 생성·파생 능력치 계수 추가 (BALANCE.md "영웅 생성" 절)
+- HeroFactory(무작위 영웅 생성, 같은 시드 = 같은 영웅), StatCalculator, WeightedRandom
+- MVP 데이터(MvpDataSet): 출신 9, 직업 6, 성격 5, 재능 10, 세계 2(발모라 대륙·청운 대륙, 독자 이름), 소환 확률 2
+- 에디터 메뉴: Phase 2 데이터 생성 / 데이터베이스 갱신 / 테스트 > 영웅 10명 생성해 Console 출력
+- 테스트 15개 추가 (총 24개). compile-check가 게임 빌드 설정(UNITY_EDITOR 없음)도 검사
+
 ## 2026-12-15 (Phase 1 완료)
 - 에디터 검증 완료: Play 부팅·저장·불러오기·손상 파일 백업 복구, EditMode 테스트 9/9 통과
 

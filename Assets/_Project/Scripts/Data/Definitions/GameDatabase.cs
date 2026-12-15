@@ -30,6 +30,30 @@ namespace LastArk.Data.Definitions
             return false;
         }
 
+        /// <summary>특정 종류의 정의를 모두 모은다. 예) GetAll&lt;OriginDef&gt;() = 모든 출신</summary>
+        public List<T> GetAll<T>() where T : DefinitionBase
+        {
+            var result = new List<T>();
+            foreach (var definition in definitions)
+            {
+                if (definition is T typed)
+                {
+                    result.Add(typed);
+                }
+            }
+
+            return result;
+        }
+
+#if UNITY_EDITOR
+        /// <summary>에디터 도구·테스트 전용: 정의 목록을 통째로 교체한다.</summary>
+        public void EditorSetDefinitions(IEnumerable<DefinitionBase> newDefinitions)
+        {
+            definitions = new List<DefinitionBase>(newDefinitions);
+            lookup = null;
+        }
+#endif
+
         public T Get<T>(string id) where T : DefinitionBase
         {
             if (TryGet<T>(id, out var definition))

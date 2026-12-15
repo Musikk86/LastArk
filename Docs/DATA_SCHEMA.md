@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 식별 | id | string | GUID |
 | | name, gender, age | string, enum, int | |
-| | originWorldId, originCountryId | string | |
+| | originWorldId, originCountry | string | 세계 = NameTableDef id, 국가 = 표시 이름 |
 | | originId | string | 이전 직업 (OriginDef) |
 | | jobId | string | 현재 직업 (JobDef), 기본 `job_none` |
 | | appearance | AppearanceData | 체형·얼굴·피부·헤어·색·의상 파츠 id |
@@ -39,6 +39,7 @@
 | | growthRates | StatBlock(float) | 레벨당 성장 |
 | | trainingBonus | StatBlock | 훈련으로 얻은 추가치 |
 | 개성 | personalityIds | List&lt;string&gt; | 1~3개 |
+| | desiredJobIds | List&lt;string&gt; | 희망 직업 1~2개 (C2) |
 | | talents | List&lt;TalentState&gt; | `talentId`, `discovered`(bool), `discoveredAtUtc` |
 | | skillIds | List&lt;string&gt; | |
 | | proficiencies | List&lt;ProficiencyEntry&gt; | `weaponType`, `value` |
@@ -69,6 +70,23 @@
 - **HallOfFameEntry**: `hero: HeroData`(은퇴 시점 복사본), `retiredAtUtc`, `successorHeroId`(전승 시, 없으면 빈 값), `inheritedItems: List<string>`(전수된 항목 요약)
 - **LogEntry**: `timeUtc`, `type`(enum), `textKey`, `args: List<string>`, `important` — 문장 대신 텍스트 키+인자 저장(용량·현지화)
 - **DungeonProgress**: `highestClearedStage`, `firstClearedStageIds`
+
+## 저장 형식 메모
+- enum(성별·잠재력 등)은 숫자가 아니라 글자로 저장한다 (`"potential": "SS"`). 순서를 바꿔도 저장 파일이 깨지지 않는다.
+- Phase 2 1단계 구현 상태: HeroData는 식별·등급·능력치·개성·상태(condition)·isAlive·summonedAtUtc·사망 정보까지 구현. appearance·skillIds·proficiencies·equipment·injury·기록·전승 필드는 해당 Phase에서 추가.
+
+## 정의 데이터 (ScriptableObject, `Assets/_Project/GameData/`)
+공통(DefinitionBase): `id`, `displayName`, `description`
+| 종류 | 폴더 | 주요 필드 |
+|---|---|---|
+| OriginDef 출신 | Origins | `birthStar`, `statWeights`(7종 비중), `startingJobId`, `preferredJobIds` |
+| JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위) |
+| PersonalityDef 성격 | Personalities | `weight`, `exclusiveWithIds`(함께 가질 수 없는 성격) |
+| TalentDef 재능 | Talents | `isPositive`, `weight` (효과는 Phase 5) |
+| NameTableDef 이름표 | Names | 세계 하나: `countries`, `maleNames`, `femaleNames`, `familyNames`, `familyNameFirst` |
+| SummonRateTable 소환 확률 | Summon | `starRates`(1성부터 %) — `summon_mvp`, `summon_standard` |
+
+MVP 기본값은 `MvpDataSet.cs`에 있고, 메뉴 **LastArk > Phase 2 데이터 생성**으로 에셋이 만들어진다(이미 있는 파일은 덮어쓰지 않음). 에셋을 추가·삭제하면 **LastArk > 데이터베이스 갱신**.
 
 ## 정의 데이터 ID 규칙
 `{종류}_{영문소문자}` — 예: `job_swordsman`, `talent_sword_genius`, `pers_diligent`, `stage_001`, `mon_fallen_knight`, `item_iron_sword`
