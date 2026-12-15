@@ -33,10 +33,11 @@ namespace LastArk.EditorTools
             EnsureFolder("Assets/_Project/Scenes");
             EnsureFolder("Assets/_Project/GameData/Balance");
 
-            var database = LoadOrCreateAsset<GameDatabase>(DatabasePath);
-            var balance = LoadOrCreateAsset<BalanceConfig>(BalancePath);
+            LoadOrCreateAsset<GameDatabase>(DatabasePath);
+            LoadOrCreateAsset<BalanceConfig>(BalancePath);
+            AssetDatabase.SaveAssets();
 
-            CreateBootSceneIfMissing(database, balance);
+            CreateBootSceneIfMissing();
             CreateSimpleSceneIfMissing(ArkScenePath, typeof(ArkDebugView), "ArkDebug");
             CreateSimpleSceneIfMissing(BattleScenePath, null, null);
 
@@ -48,14 +49,43 @@ namespace LastArk.EditorTools
             };
 
             ApplyPlayerSettings();
-            AssetDatabase.SaveAssets();
 
-            EditorSceneManager.OpenScene(BootScenePath);
+            // 새 Scene을 만들 때 Unity가 메모리에서 에셋을 내리므로, 연결은 맨 마지막에 Boot Scene을 다시 열어서 한다.
+            // 이미 만들어진 Boot Scene의 빈 연결도 여기서 복구된다.
+            ConnectBootstrapReferences();
+
+            AssetDatabase.SaveAssets();
             PlayModeStartScene.Apply();
             Debug.Log("[LastArk] Phase 1 설정 완료: Boot/Ark/Battle Scene, GameDatabase, BalanceConfig, 가로 화면");
         }
 
-        private static void CreateBootSceneIfMissing(GameDatabase database, BalanceConfig balance)
+        private static void ConnectBootstrapReferences()
+        {
+            var scene = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Single);
+            var bootstrap = Object.FindAnyObjectByType<GameBootstrap>();
+            if (bootstrap == null)
+            {
+                bootstrap = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
+            }
+
+            var database = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
+            var balance = AssetDatabase.LoadAssetAtPath<BalanceConfig>(BalancePath);
+
+            var serialized = new SerializedObject(bootstrap);
+            serialized.FindProperty("database").objectReferenceValue = database;
+            serialized.FindProperty("balance").objectReferenceValue = balance;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+
+            if (database == null || balance == null)
+            {
+                Debug.LogError("[LastArk] GameDatabase 또는 BalanceConfig 에셋을 찾지 못했습니다.");
+            }
+        }
+
+        private static void CreateBootSceneIfMissing()
         {
             if (AssetExists(BootScenePath))
             {
@@ -63,13 +93,7 @@ namespace LastArk.EditorTools
             }
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var bootObject = new GameObject("GameBootstrap");
-            var bootstrap = bootObject.AddComponent<GameBootstrap>();
-
-            var serialized = new SerializedObject(bootstrap);
-            serialized.FindProperty("database").objectReferenceValue = database;
-            serialized.FindProperty("balance").objectReferenceValue = balance;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
 
             EditorSceneManager.SaveScene(scene, BootScenePath);
         }
