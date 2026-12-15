@@ -17,3 +17,6 @@ MonoBehaviour:
   description: "\uC544\uC9C1 \uC9C1\uC5C5\uC774 \uC5C6\uB2E4. \uD6C8\uB828\uACFC \uACBD\uD5D8\uC73C\uB85C \uC9C1\uC5C5\uC744 \uC5BB\uB294\uB2E4."
   role: 0
   tier: 0
+  attackRange: 1.2
+  damageType: 0
+  skillId: 

@@ -17,3 +17,6 @@ MonoBehaviour:
   description: "\uAC80\uC744 \uB2E4\uB8E8\uB294 \uADFC\uC811 \uC804\uD22C \uC9C1\uC5C5."
   role: 2
   tier: 1
+  attackRange: 1.2
+  damageType: 0
+  skillId: skill_power_strike

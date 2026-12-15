@@ -17,3 +17,6 @@ MonoBehaviour:
   description: "\uB9C8\uB825\uC73C\uB85C \uAC15\uB825\uD55C \uC6D0\uAC70\uB9AC \uACF5\uACA9\uC744 \uD55C\uB2E4."
   role: 4
   tier: 1
+  attackRange: 5.5
+  damageType: 1
+  skillId: skill_fireball

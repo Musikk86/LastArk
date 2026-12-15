@@ -17,3 +17,6 @@ MonoBehaviour:
   description: "\uD65C\uB85C \uBA40\uB9AC\uC11C \uC801\uC744 \uACF5\uACA9\uD55C\uB2E4."
   role: 3
   tier: 1
+  attackRange: 6
+  damageType: 0
+  skillId: skill_aimed_shot

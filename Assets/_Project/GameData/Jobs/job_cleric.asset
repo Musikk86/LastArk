@@ -17,3 +17,6 @@ MonoBehaviour:
   description: "\uB3D9\uB8CC\uB97C \uCE58\uC720\uD558\uACE0 \uBCF4\uD638\uD55C\uB2E4."
   role: 5
   tier: 1
+  attackRange: 5
+  damageType: 1
+  skillId: skill_heal

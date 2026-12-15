@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9f28592e10ce445a22bdc64fd6ddf3, type: 3}
+  m_Name: mon_ash_ghoul
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.MonsterDef
+  id: mon_ash_ghoul
+  displayName: "\uC7BF\uBE5B \uAD6C\uC6B8"
+  description: "\uC548\uAC1C \uC18D\uC744 \uB5A0\uB3C4\uB294 \uAD76\uC8FC\uB9B0 \uC2DC\uCCB4. \uB290\uB9AC\uC9C0\uB9CC \uC9C8\uAE30\uB2E4."
+  role: 2
+  isBoss: 0
+  maxHp: 160
+  attack: 14
+  damageType: 0
+  physicalDefense: 4
+  magicDefense: 2
+  attackInterval: 1.6
+  attackRange: 1.2
+  moveSpeed: 2.2
+  accuracy: 6
+  evasion: 4
+  critChance: 0.05
+  skillId: 

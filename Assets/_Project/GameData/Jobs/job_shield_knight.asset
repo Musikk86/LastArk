@@ -17,3 +17,6 @@ MonoBehaviour:
   description: "\uBC29\uD328\uB85C \uB3D9\uB8CC\uB97C \uC9C0\uD0A4\uBA70 \uC801\uC758 \uACF5\uACA9\uC744 \uBC1B\uC544\uB0B8\uB2E4."
   role: 1
   tier: 1
+  attackRange: 1.2
+  damageType: 0
+  skillId: skill_taunt
