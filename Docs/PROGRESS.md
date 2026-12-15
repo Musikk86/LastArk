@@ -58,7 +58,10 @@
 - [x] 에디터 메뉴: LastArk > Phase 2 화면 설정 (글꼴 에셋 생성, Ark Scene에 ArkUI 배치, ArkDebugView 오브젝트 제거)
 - [x] asmdef 참조 추가(UnityEngine.UI, Unity.TextMeshPro, Unity.InputSystem), compile-check에 패키지 dll 참조
 - [x] 테스트 8개 추가(PotentialRulesTests) → 총 49개, compile-check 통과
-- [ ] 개발자: TMP Essential Resources 가져오기, Noto Sans KR 글꼴 넣기, 메뉴 실행, Play 확인, Test Runner 49/49
+- [x] 개발자 준비 (2026-12-16): TMP Essential Resources, Noto Sans KR(Regular + OFL.txt), 메뉴 실행 → 글꼴 에셋 생성·ArkUI 배치·ArkDebugView 제거, Play 오류 0, Test Runner 49/49
+- [x] 저장 파일로 확인: 개발용 소환석 +10 동작, 한도(10/10)에서 소환 차단 시 소환석 유지
+- [ ] 새 화면에서 은퇴(상세 → 은퇴 → 확인 창) 후 명예의 전당 이동 — 저장 파일에 반영 안 됨, 재확인 필요
+- [ ] 한글 표시·화면 배치 육안 확인 결과 (개발자 답변 대기)
 
 ## Phase 1 완료 조건 (ROADMAP.md) — 2026-12-15 검증
 - [x] Unity Hub에서 프로젝트 열기 → 컴파일 오류 0 (Logs\Editor.log 확인, 2026-12-15)
