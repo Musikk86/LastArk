@@ -41,6 +41,14 @@ function Invoke-Csc($name, $sources, $refs, $defines = "") {
     if ($LASTEXITCODE -ne 0) { $script:failed = $true; Write-Output "FAILED" } else { Write-Output "OK" }
 }
 
+# 패키지 어셈블리 (uGUI, TextMeshPro, Input System): Unity 에디터가 한 번 컴파일해 둔 dll을 참조한다
+$scriptAssemblies = "$project\Library\ScriptAssemblies"
+$packages = @("UnityEngine.UI.dll", "Unity.TextMeshPro.dll", "Unity.InputSystem.dll") | ForEach-Object { Join-Path $scriptAssemblies $_ }
+foreach ($p in $packages) {
+    if (-not (Test-Path $p)) { Write-Output "없음: $p (Unity 에디터로 프로젝트를 한 번 열어야 생성됨)"; exit 1 }
+}
+$unityEngine = $unityEngine + $packages
+
 $scripts = "$project\Assets\_Project\Scripts"
 $runtimeSrc = Get-ChildItem $scripts -Recurse -Filter *.cs | Where-Object { $_.FullName -notlike "$scripts\Editor\*" } | ForEach-Object FullName
 # 1) 게임 빌드 설정 (UNITY_EDITOR 없음): 에디터 전용 코드가 빌드를 깨지 않는지 확인

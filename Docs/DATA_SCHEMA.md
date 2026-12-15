@@ -35,6 +35,7 @@
 | | currentStar | int 1~7 | |
 | | level, exp | int, long | |
 | | potential | enum F~SSS | |
+| | potentialRevealed | bool | 정확한 잠재력 공개 여부 (레벨 조건 외 공개 수단용, 기본 false) |
 | 능력치 | baseStats | StatBlock | STR AGI VIT INT SEN WIL LUK (현재 기본값) |
 | | growthRates | StatBlock(float) | 레벨당 성장 |
 | | trainingBonus | StatBlock | 훈련으로 얻은 추가치 |

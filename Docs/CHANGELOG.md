@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-16 (Phase 2 3단계: 화면)
+- 결정: 잠재력은 소환 시 대략(낮음/보통/높음)만 공개, 레벨 10에 정확한 등급 공개. 한글 글꼴 Noto Sans KR
+- 거점 화면(uGUI + TextMeshPro, 코드 생성): 상단 바(자원·보유 인원·알림), 왼쪽 메뉴, 소환의 전당, 영웅 목록·상세, 명예의 전당, 확인 창
+- 에디터 메뉴 "LastArk > Phase 2 화면 설정": 한글 TMP 글꼴 에셋 생성 + Ark Scene 구성
+- HeroData.potentialRevealed 추가(필드 추가라 버전 1 유지), PotentialRules
+- Runtime/Editor asmdef에 UI·TextMeshPro·Input System 참조, compile-check가 Library의 패키지 dll 참조
+- 테스트 8개 추가 (총 49개)
+
 ## 2026-12-16 (Phase 2 2단계 완료)
 - 에디터 검증: 소환·보유 한도 차단·은퇴·명예의 전당·재실행 후 유지 확인, EditMode 테스트 41/41 통과
 

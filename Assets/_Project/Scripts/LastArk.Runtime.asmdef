@@ -1,7 +1,11 @@
 {
     "name": "LastArk.Runtime",
     "rootNamespace": "LastArk",
-    "references": [],
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

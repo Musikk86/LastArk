@@ -2,7 +2,9 @@
     "name": "LastArk.Editor",
     "rootNamespace": "LastArk.EditorTools",
     "references": [
-        "LastArk.Runtime"
+        "LastArk.Runtime",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

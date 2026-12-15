@@ -27,6 +27,9 @@ namespace LastArk.Data.Runtime
         public long exp;
         public Potential potential;
 
+        /// <summary>정확한 잠재력이 공개되었는지. 레벨 조건 외의 공개 수단(감정 등)이 생기면 이 값을 켠다.</summary>
+        public bool potentialRevealed;
+
         // 능력치
         public StatBlock baseStats = new StatBlock();
         public StatGrowth growthRates = new StatGrowth();

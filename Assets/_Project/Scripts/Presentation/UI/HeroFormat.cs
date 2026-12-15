@@ -1,0 +1,72 @@
+using LastArk.Data.Definitions;
+using LastArk.Data.Runtime;
+using LastArk.Systems.Heroes;
+using UnityEngine;
+
+namespace LastArk.Presentation.UI
+{
+    /// <summary>영웅 정보를 화면 글자로 바꾸는 도구 (한국어 표시 규칙을 한곳에 모은다).</summary>
+    public static class HeroFormat
+    {
+        public static string Stars(int count)
+        {
+            return new string('★', Mathf.Max(0, count));
+        }
+
+        /// <summary>색이 입혀진 별 (TextMeshPro 서식 문자).</summary>
+        public static string ColoredStars(int count)
+        {
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.StarColor(count))}>{Stars(count)}</color>";
+        }
+
+        public static string GenderLabel(Gender gender)
+        {
+            return gender == Gender.Male ? "남" : "여";
+        }
+
+        /// <summary>잠재력 표시: 공개 전에는 낮음/보통/높음, 공개 후에는 정확한 등급.</summary>
+        public static string PotentialLabel(HeroData hero, BalanceConfig balance)
+        {
+            if (PotentialRules.IsRevealed(hero, balance))
+            {
+                return hero.potential.ToString();
+            }
+
+            switch (PotentialRules.GetBand(hero.potential, balance))
+            {
+                case PotentialBand.High: return "높음";
+                case PotentialBand.Medium: return "보통";
+                default: return "낮음";
+            }
+        }
+
+        public static string StatName(StatType type)
+        {
+            switch (type)
+            {
+                case StatType.Str: return "근력";
+                case StatType.Agi: return "민첩";
+                case StatType.Vit: return "체력";
+                case StatType.Int: return "지능";
+                case StatType.Sen: return "감각";
+                case StatType.Wil: return "정신";
+                default: return "행운";
+            }
+        }
+
+        public static string NameOf<T>(GameDatabase database, string id) where T : DefinitionBase
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return "-";
+            }
+
+            return database.TryGet<T>(id, out var definition) ? definition.DisplayName : id;
+        }
+
+        public static string LocalDate(long utcSeconds)
+        {
+            return System.DateTimeOffset.FromUnixTimeSeconds(utcSeconds).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+        }
+    }
+}

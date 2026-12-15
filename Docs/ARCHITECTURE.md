@@ -119,7 +119,10 @@ Assets/ThirdParty/               외부·무료 에셋 (출처·라이선스 기
 | `SaveService` | 저장/불러오기, 백업, 버전 마이그레이션 |
 
 ### 4.4 화면 (MonoBehaviour, `Presentation`)
-`GameBootstrap`, `HeroListView`, `HeroDetailView`, `SummonView`, `PartyEditView`, `StageSelectView`, `BattleView`(BattleSimulator 결과를 그림), `BattleUnitView`(유닛 1명 표시, 오브젝트 풀링), `BattleHudView`(명령 버튼, 구조 타이머), `MemorialView`, `BaseView`
+**현재 방식 (Phase 2, MVP)**: uGUI + TextMeshPro. 프리팹 없이 코드로 화면을 만든다 — `ArkUiRoot`(Ark Scene의 ArkUI 오브젝트, 한글 글꼴만 Inspector 연결)가 Canvas(1920×1080, Match 0.5)·EventSystem(InputSystemUIInputModule)·상단 바·왼쪽 메뉴·각 화면을 생성. 부품 생성은 `UiFactory`, 색·글자 크기는 `UiTheme`, 영웅 정보 글자 변환은 `HeroFormat`. 서비스 이벤트(HeroesSummoned, HeroRetired)로 갱신. UI 아트가 들어오는 단계에서 프리팹 방식으로 옮길지 결정.
+한글 글꼴: Noto Sans KR(OFL 라이선스) → TMP 동적 글꼴 에셋 `Art/Fonts/NotoSansKR SDF.asset` (메뉴 LastArk > Phase 2 화면 설정).
+
+`GameBootstrap`, `ArkUiRoot`, `TopBarView`, `ConfirmDialog`, `HeroListView`, `HeroDetailView`, `SummonView`, `HallOfFameView`, `PartyEditView`, `StageSelectView`, `BattleView`(BattleSimulator 결과를 그림), `BattleUnitView`(유닛 1명 표시, 오브젝트 풀링), `BattleHudView`(명령 버튼, 구조 타이머), `MemorialView`, `BaseView`
 
 ## 5. 전투 구조
 - `BattleSimulator`가 고정 간격(예: 0.1초)으로 논리 틱을 진행 → `BattleView`는 결과를 보간해 표시.

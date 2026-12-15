@@ -1,10 +1,10 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-15
-**현재 단계**: **Phase 2 영웅 시스템 — 2단계 완료(에디터 검증), 다음 3단계**
+**현재 단계**: **Phase 2 영웅 시스템 — 3단계(화면) 코드 완료, 에디터 확인 대기**
 - 1단계: 데이터·영웅 생성 ✅ (2026-12-15)
 - 2단계: 소환·저장 (SummonService, 보유 한도, 단순 은퇴, 명예의 전당) ✅ (2026-12-16)
-- 3단계: 화면 (소환, 목록, 상세) ← 다음
+- 3단계: 화면 (소환, 목록, 상세, 명예의 전당) ← 지금 (글꼴 준비 + 에디터 확인 필요)
 
 ## 환경
 - 프로젝트 위치: `C:\Dev\LastArk` (Unity 6.6 `6000.6.12f1`, Universal 3D 템플릿)
@@ -49,7 +49,16 @@
 - [x] 보유 한도 초과 소환 차단 + 은퇴 안내 (확인 화면 메시지)
 - [x] 은퇴한 영웅이 목록에서 빠지고 명예의 전당에 기록
 - [x] 저장 후 재실행해도 영웅 데이터 동일
-- [ ] 3단계: 소환 화면(1회/10회)·영웅 목록·영웅 상세 화면 (현재는 임시 확인 화면)
+- [ ] 3단계: 소환 화면(1회/10회)·영웅 목록·영웅 상세 화면 (코드 완료, 에디터 확인 대기)
+
+## Phase 2 3단계 (2026-12-16 코드 작성)
+- [x] 결정: 잠재력 대략 공개(낮음/보통/높음 → 레벨 10에 정확한 등급), 한글 글꼴 Noto Sans KR
+- [x] PotentialRules·PotentialBand, HeroData.potentialRevealed, BalanceConfig 공개 레벨·경계
+- [x] 화면(uGUI + TextMeshPro, 코드 생성): ArkUiRoot, TopBarView, 왼쪽 메뉴, SummonView(확률 안내·1회/10회·결과 카드 연출·한도 안내), HeroListView(정렬 3종), HeroDetailView(정보·능력치·성격·발견된 재능·상태·은퇴 확인), HallOfFameView(읽기 전용 상세), ConfirmDialog, 개발용 버튼(에디터·개발 빌드만)
+- [x] 에디터 메뉴: LastArk > Phase 2 화면 설정 (글꼴 에셋 생성, Ark Scene에 ArkUI 배치, ArkDebugView 오브젝트 제거)
+- [x] asmdef 참조 추가(UnityEngine.UI, Unity.TextMeshPro, Unity.InputSystem), compile-check에 패키지 dll 참조
+- [x] 테스트 8개 추가(PotentialRulesTests) → 총 49개, compile-check 통과
+- [ ] 개발자: TMP Essential Resources 가져오기, Noto Sans KR 글꼴 넣기, 메뉴 실행, Play 확인, Test Runner 49/49
 
 ## Phase 1 완료 조건 (ROADMAP.md) — 2026-12-15 검증
 - [x] Unity Hub에서 프로젝트 열기 → 컴파일 오류 0 (Logs\Editor.log 확인, 2026-12-15)

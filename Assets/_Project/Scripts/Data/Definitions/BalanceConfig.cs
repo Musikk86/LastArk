@@ -1,3 +1,4 @@
+using LastArk.Data.Runtime;
 using UnityEngine;
 
 namespace LastArk.Data.Definitions
@@ -51,6 +52,17 @@ namespace LastArk.Data.Definitions
 
         [Tooltip("잠재력 등급별 성장률 배율")]
         [SerializeField] private float[] potentialGrowthMultipliers = { 0.6f, 0.75f, 0.9f, 1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f };
+
+        [Header("잠재력 공개 (2026-12-16 결정: 대략만 공개)")]
+        [Tooltip("이 레벨에 도달하면 정확한 잠재력 등급이 공개된다")]
+        [Min(1)]
+        [SerializeField] private int potentialRevealLevel = 10;
+
+        [Tooltip("이 등급 이상이면 '보통'으로 표시 (기본 C)")]
+        [SerializeField] private Potential potentialBandMediumMin = Potential.C;
+
+        [Tooltip("이 등급 이상이면 '높음'으로 표시 (기본 A)")]
+        [SerializeField] private Potential potentialBandHighMin = Potential.A;
 
         [Header("영웅 생성 - 초기 능력치 (1성부터 순서대로)")]
         [Tooltip("태생 등급별 기본 능력치 7종 합계 최소값")]
@@ -108,6 +120,10 @@ namespace LastArk.Data.Definitions
         public int StartingSummonStones => startingSummonStones;
         public int StartingGold => startingGold;
         public int RetireAscensionStonesPerBirthStar => retireAscensionStonesPerBirthStar;
+
+        public int PotentialRevealLevel => potentialRevealLevel;
+        public Potential PotentialBandMediumMin => potentialBandMediumMin;
+        public Potential PotentialBandHighMin => potentialBandHighMin;
 
         public float[] PotentialRates => potentialRates;
         public float BaseGrowthPerLevel => baseGrowthPerLevel;

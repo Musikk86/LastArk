@@ -11,14 +11,15 @@
 - [x] HeroData / StatBlock 등 런타임 데이터 (SaveData에 heroes 추가)
 - [x] HeroFactory, StatCalculator + 테스트
 - [x] 2단계: SummonService(소환석 소모·보유 한도), 단순 은퇴·명예의 전당, 테스트 — 2026-12-16 에디터 검증, 41/41
-- [ ] 3단계: 소환·영웅 목록·상세 UI
+- [x] 3단계: 소환·영웅 목록·상세·명예의 전당 UI (에디터 확인 대기)
+- [ ] 이후: 모바일 Safe Area(노치) 대응, 영웅 수가 많아지면 재사용 스크롤
 
 ## 결정 필요
 - [ ] C7 영구 사망 적용 범위 (Phase 4 전)
 
 ## 정리 거리
 - [ ] 템플릿 기본 파일(Assets/Scenes/SampleScene, Assets/TutorialInfo, Assets/Readme.asset) — 필요 없으면 삭제 가능(개발자 확인 후)
-- [ ] ArkDebugView는 실제 거점 UI가 생기면 삭제
+- [ ] ArkDebugView: Phase 2 화면 설정 메뉴가 Scene에서는 제거함. 스크립트 파일(`Presentation/UI/ArkDebugView.cs`)은 ProjectSetupMenu가 아직 참조하므로 남겨 둠 — 삭제 여부는 개발자 확인 후
 
 ## 완료된 결정 (기록)
 C1 · C2 · C3 · C4 · C5 · C6 · C9 · C12 · 전승 규칙 · 보유 한도 연동 · 가로 화면 · 과금 삭제 — PROGRESS.md 참고
