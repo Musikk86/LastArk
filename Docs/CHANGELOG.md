@@ -1,5 +1,8 @@
 # 변경 기록
 
+## 2026-12-16 (Phase 2 2단계 완료)
+- 에디터 검증: 소환·보유 한도 차단·은퇴·명예의 전당·재실행 후 유지 확인, EditMode 테스트 41/41 통과
+
 ## 2026-12-16 (Phase 2 2단계: 소환·은퇴)
 - SummonService(1회/10회 소환, 보유 한도·소환석 검사, 실패 시 아무것도 바꾸지 않음), RetirementService(단순 은퇴 → 명예의 전당, 승급석 태생 × 1)
 - 저장 데이터: SaveData.hallOfFame, HallOfFameEntry, PlayerData.totalSummons (필드 추가라 버전 1 유지)

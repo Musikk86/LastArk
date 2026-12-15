@@ -10,7 +10,7 @@
 - [x] Def: OriginDef(1~3성 출신 9종), JobDef 6종(무직 포함), PersonalityDef 5종, TalentDef 10종, NameTableDef 2개, SummonRateTable 2개
 - [x] HeroData / StatBlock 등 런타임 데이터 (SaveData에 heroes 추가)
 - [x] HeroFactory, StatCalculator + 테스트
-- [x] 2단계: SummonService(소환석 소모·보유 한도), 단순 은퇴·명예의 전당, 테스트 (에디터 확인 대기)
+- [x] 2단계: SummonService(소환석 소모·보유 한도), 단순 은퇴·명예의 전당, 테스트 — 2026-12-16 에디터 검증, 41/41
 - [ ] 3단계: 소환·영웅 목록·상세 UI
 
 ## 결정 필요
