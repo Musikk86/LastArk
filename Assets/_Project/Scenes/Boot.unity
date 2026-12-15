@@ -148,8 +148,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b466d06077b6d4ab2a1fc055d7344a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LastArk.Runtime::LastArk.Core.GameBootstrap
-  database: {fileID: 0}
-  balance: {fileID: 0}
+  database: {fileID: 11400000, guid: 1de20df8c514dc346bc930c26b1a5796, type: 2}
+  balance: {fileID: 11400000, guid: 820929be991add141a4a01deefba4119, type: 2}
   firstScene: Ark
 --- !u!4 &1344963624
 Transform:

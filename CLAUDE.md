@@ -36,7 +36,7 @@
 - 명령줄 git 없음 → GitHub Desktop 내장 git: `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`
 - Claude는 Unity 에디터를 명령줄로 실행할 수 없음(라이선스). 코드 수정 후 `powershell -File Tools\compile-check.ps1`로 컴파일 확인, 실제 실행·테스트는 개발자에게 절차 안내
 - Unity 에디터 로그: **`Logs\Editor.log`** (프로젝트 폴더 안. Unity 6.6은 `%LOCALAPPDATA%\Unity\Editor\Editor.log`가 아니라 여기에 기록). 개발자가 에디터를 연 뒤 Console 대신 이 파일로 오류 확인
-- 게임 저장 위치(에디터): `%USERPROFILE%\AppData\LocalLow\DefaultCompany\LastArk\save\`
+- 게임 저장 위치(에디터): `%USERPROFILE%\AppData\LocalLow\DefaultCompany\LAST ARK\save\` (productName "LAST ARK" 기준)
 - 한 파일 한 클래스, 파일명 = 클래스명.
 
 ## 절대 원칙 (게임 설계)

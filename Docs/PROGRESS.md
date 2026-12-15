@@ -24,10 +24,10 @@
 ## 진행 중 — Phase 1 완료 조건 (ROADMAP.md)
 - [x] Unity Hub에서 프로젝트 열기 → 컴파일 오류 0 (Logs\Editor.log 확인, 2026-12-15)
 - [x] 메뉴 LastArk > Phase 1 설정 실행 → Scene 3개·에셋 2개 생성 확인
-- [ ] 수정된 메뉴로 재실행 → Boot의 GameBootstrap에 Database/Balance 연결 확인 (첫 실행 때 연결이 비어 Play가 멈추는 버그 → 수정 완료, 재확인 필요)
-- [ ] Play 시 Boot → Ark 이동, Boot count 증가
-- [ ] 재실행 시 값 유지 (Gold 등)
-- [ ] save.json 손상 시 백업 복구
+- [x] 수정된 메뉴로 재실행 → Boot의 GameBootstrap에 Database/Balance 연결 확인 (Boot.unity에 GUID 연결됨)
+- [x] Play 시 Boot → Ark 이동, Boot count 증가 (로그: NewGame → Loaded → Loaded)
+- [x] 재실행 시 값 유지 (save.json: bootCount 3, gold 400, save.bak 생성 확인)
+- [ ] save.json 손상 시 백업 복구 — 실제 게임에서 확인 중 (save.json을 일부러 손상시킴, 원본은 별도 보관)
 - [ ] Test Runner에서 EditMode 테스트 전부 통과
 - [ ] GitHub에 Publish
 
