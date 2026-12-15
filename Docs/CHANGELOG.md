@@ -1,5 +1,8 @@
 # 변경 기록
 
+## 2026-12-15 (Phase 2 1단계 완료)
+- 에디터 검증: 정의 에셋 34개 생성, 영웅 무작위 생성 확인, EditMode 테스트 24/24 통과
+
 ## 2026-12-15 (Phase 2 1단계: 영웅 데이터·생성)
 - 런타임 데이터: HeroData와 능력치(StatBlock·StatGrowth), 잠재력·성별 enum, 재능 상태, 상태 지표. SaveData에 heroes 추가(필드 추가라 버전 1 유지)
 - 저장: enum을 글자로 저장(StringEnumConverter)

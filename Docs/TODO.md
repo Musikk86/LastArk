@@ -4,7 +4,7 @@
 - [x] Phase 1 검증 (프로젝트 열기, 설정 메뉴, Play, 저장·복구, 테스트 9/9) — 2026-12-15 완료
 - [ ] GitHub Desktop: File > Add local repository > `C:\Dev\LastArk` → Publish repository (Private)
 
-- [ ] Phase 2 1단계 에디터 확인: LastArk > Phase 2 데이터 생성 → 테스트 > 영웅 10명 생성 → Test Runner 24/24
+- [x] Phase 2 1단계 에디터 확인 — 2026-12-15 완료 (에셋 34개, 테스트 24/24)
 
 ## 다음 (Claude, Phase 2 — 영웅 시스템)
 - [x] Def: OriginDef(1~3성 출신 9종), JobDef 6종(무직 포함), PersonalityDef 5종, TalentDef 10종, NameTableDef 2개, SummonRateTable 2개
