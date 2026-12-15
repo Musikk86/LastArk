@@ -1,0 +1,72 @@
+using LastArk.Data.Definitions;
+using LastArk.Data.Runtime;
+using LastArk.Systems.Save;
+using UnityEngine;
+
+namespace LastArk.Core
+{
+    /// <summary>
+    /// 게임 전체에 하나만 존재하는 "공용 보관함".
+    /// 정의 데이터(GameDatabase), 저장 데이터(SaveData), 각종 서비스를 담는다.
+    /// Boot Scene의 GameBootstrap이 만들고, 다른 스크립트는 GameContext.Current로 접근한다.
+    /// </summary>
+    public sealed class GameContext
+    {
+        public static GameContext Current { get; private set; }
+
+        public GameDatabase Database { get; }
+        public BalanceConfig Balance { get; }
+        public IRandom Random { get; }
+        public IClock Clock { get; }
+        public SaveService SaveService { get; }
+
+        /// <summary>현재 플레이 중인 저장 데이터.</summary>
+        public SaveData Save { get; private set; }
+
+        /// <summary>마지막 불러오기 결과 (새 게임 / 정상 / 백업 복구).</summary>
+        public LoadResult LastLoadResult { get; private set; }
+
+        private GameContext(GameDatabase database, BalanceConfig balance, IRandom random, IClock clock,
+            SaveService saveService)
+        {
+            Database = database;
+            Balance = balance;
+            Random = random;
+            Clock = clock;
+            SaveService = saveService;
+        }
+
+        public static GameContext Initialize(GameDatabase database, BalanceConfig balance, IRandom random,
+            IClock clock, SaveService saveService)
+        {
+            Current = new GameContext(database, balance, random, clock, saveService);
+            return Current;
+        }
+
+        public void LoadGame()
+        {
+            LastLoadResult = SaveService.Load(out var data);
+            Save = data;
+            Debug.Log($"[LastArk] 불러오기 결과: {LastLoadResult}");
+        }
+
+        public void SaveGame()
+        {
+            if (Save == null)
+            {
+                return;
+            }
+
+            SaveService.Save(Save);
+        }
+
+        /// <summary>
+        /// Unity 에디터에서 Play를 반복할 때 이전 실행의 값이 남지 않도록 초기화한다.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Current = null;
+        }
+    }
+}

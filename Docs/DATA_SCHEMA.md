@@ -1,0 +1,74 @@
+# LAST ARK 데이터 구조 (v0.1)
+
+> 런타임(저장) 데이터 정의입니다. 필드 추가는 자유롭지만 **이름 변경·삭제 시 SaveData.version을 올리고 마이그레이션을 작성**합니다.
+> `id`로 끝나는 문자열은 GameDatabase의 정의 데이터 키입니다.
+
+## SaveData (저장 파일 최상위)
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| version | int | 저장 형식 버전 (시작 1) |
+| savedAtUtc | long | 마지막 저장 시각(Unix 초, UTC) — 오프라인 계산 기준 |
+| player | PlayerData | |
+| heroes | List&lt;HeroData&gt; | 생존 영웅 |
+| memorial | List&lt;MemorialEntry&gt; | 사망 영웅 (HeroData 스냅샷 포함) |
+| hallOfFame | List&lt;HallOfFameEntry&gt; | 은퇴 영웅 (HeroData 스냅샷 포함) |
+| parties | List&lt;PartyData&gt; | |
+| inventory | InventoryData | |
+| baseData | BaseData | |
+| relationships | List&lt;RelationshipData&gt; | (MVP-1 이후) |
+| dungeon | DungeonProgress | |
+| rngSeed | int | 선택: 재현성 |
+
+## PlayerData
+`name`, `createdAtUtc`, `resources: Dictionary<string,long>` (키: `gold`, `summon_stone`, `ascension_stone` …), `commandPoints`, `totalSummons`, `flags: List<string>`(튜토리얼 등)
+
+## HeroData
+| 그룹 | 필드 | 타입 | 비고 |
+|---|---|---|---|
+| 식별 | id | string | GUID |
+| | name, gender, age | string, enum, int | |
+| | originWorldId, originCountryId | string | |
+| | originId | string | 이전 직업 (OriginDef) |
+| | jobId | string | 현재 직업 (JobDef), 기본 `job_none` |
+| | appearance | AppearanceData | 체형·얼굴·피부·헤어·색·의상 파츠 id |
+| 등급 | birthStar | int 1~5 | 태생 |
+| | currentStar | int 1~7 | |
+| | level, exp | int, long | |
+| | potential | enum F~SSS | |
+| 능력치 | baseStats | StatBlock | STR AGI VIT INT SEN WIL LUK (현재 기본값) |
+| | growthRates | StatBlock(float) | 레벨당 성장 |
+| | trainingBonus | StatBlock | 훈련으로 얻은 추가치 |
+| 개성 | personalityIds | List&lt;string&gt; | 1~3개 |
+| | talents | List&lt;TalentState&gt; | `talentId`, `discovered`(bool), `discoveredAtUtc` |
+| | skillIds | List&lt;string&gt; | |
+| | proficiencies | List&lt;ProficiencyEntry&gt; | `weaponType`, `value` |
+| 장비 | equipment | Dictionary&lt;EquipSlot,string&gt; | ItemInstance id |
+| 상태 | condition | HeroCondition | 아래 |
+| | currentActivity | string | 자율 행동 id |
+| | injury | InjuryState | `severity`(None/Light/Heavy), `recoverAtUtc` |
+| | isAlive | bool | |
+| 기록 | stats | CombatRecord | 출전 수, 처치 수, 구조한 횟수, 최초 클리어 목록 |
+| | log | List&lt;LogEntry&gt; | 최근 N개(BalanceConfig) + `important` 표시는 영구 |
+| | summonedAtUtc | long | |
+| 전승 | inheritedAtStars | List&lt;int&gt; | 전승을 받은 등급 기록(등급당 1회 제한) |
+| | mentorHeroIds | List&lt;string&gt; | 이 영웅에게 전승한 영웅 id |
+| | deathAtUtc, deathCause | long, string | 사망 시 |
+
+## HeroCondition (MVP, C9 확정: 3종)
+`hp`(던전 밖에서는 최대치로 회복), `fatigue` 0~100, `stress` 0~100, `loyalty` 0~100
+(MVP 이후: `satisfaction`, 정신 상태 등)
+
+## 기타
+- **StatBlock**: `str, agi, vit, intel, sen, wil, luk` (int 또는 float 버전 2종). `int` 키워드 충돌로 INT는 `intel`.
+- **PartyData**: `id`, `name`, `slots: List<PartySlot>` (`heroId`, `row` Front/Back)
+- **ItemInstance**: `id`(GUID), `itemDefId`, `grade`, `enhanceLevel`, `extraOptions`
+- **InventoryData**: `items: List<ItemInstance>`, `capacity`
+- **BaseData**: `baseLevel`, `buildings: List<BuildingState>` (`buildingId`, `level`, `assignedHeroIds`)
+- **RelationshipData**: `heroIdA`, `heroIdB`(항상 A&lt;B 정렬), `affinity`, `trust`, `type`
+- **MemorialEntry**: `hero: HeroData`(사망 시점 복사본), `stageId`, `epitaph`, `partyMemberIds`
+- **HallOfFameEntry**: `hero: HeroData`(은퇴 시점 복사본), `retiredAtUtc`, `successorHeroId`(전승 시, 없으면 빈 값), `inheritedItems: List<string>`(전수된 항목 요약)
+- **LogEntry**: `timeUtc`, `type`(enum), `textKey`, `args: List<string>`, `important` — 문장 대신 텍스트 키+인자 저장(용량·현지화)
+- **DungeonProgress**: `highestClearedStage`, `firstClearedStageIds`
+
+## 정의 데이터 ID 규칙
+`{종류}_{영문소문자}` — 예: `job_swordsman`, `talent_sword_genius`, `pers_diligent`, `stage_001`, `mon_fallen_knight`, `item_iron_sword`

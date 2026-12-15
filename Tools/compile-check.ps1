@@ -1,0 +1,53 @@
+# Unity를 열지 않고 C# 코드 컴파일 오류만 빠르게 확인하는 스크립트 (AI 작업 확인용)
+# 사용: powershell -File Tools\compile-check.ps1
+# Unity 에디터에 포함된 C# 컴파일러(Roslyn)를 사용한다. 실제 판정은 항상 Unity 에디터가 기준이다.
+param(
+    [string]$UnityVersion = "6000.6.12f1"
+)
+
+$ErrorActionPreference = "Stop"
+$project = Split-Path -Parent $PSScriptRoot
+$ed = "C:\Program Files\Unity\Hub\Editor\$UnityVersion\Editor\Data"
+$dotnet = "$ed\NetCoreRuntime\dotnet.exe"
+$csc = Get-ChildItem "$ed\DotNetSdk\sdk" -Recurse -Filter csc.dll | Where-Object { $_.FullName -like "*Roslyn\bincore*" } | Select-Object -First 1 -ExpandProperty FullName
+$work = Join-Path $env:TEMP "LastArkCompileCheck"
+$out = Join-Path $work "build"
+New-Item -ItemType Directory -Force $out | Out-Null
+
+# Newtonsoft.Json (Unity 에디터에 포함된 패키지에서 추출)
+$newtonsoft = Join-Path $work "newtonsoft\package\Runtime\Newtonsoft.Json.dll"
+if (-not (Test-Path $newtonsoft)) {
+    $tgz = Get-ChildItem "$ed\Resources\PackageManager\Editor" -Filter "com.unity.nuget.newtonsoft-json-*.tgz" | Select-Object -First 1 -ExpandProperty FullName
+    New-Item -ItemType Directory -Force (Join-Path $work "newtonsoft") | Out-Null
+    tar -xzf $tgz -C (Join-Path $work "newtonsoft")
+}
+
+$api = "$ed\MonoBleedingEdge\lib\mono\4.7.1-api"
+$baseRefs = @("$api\mscorlib.dll", "$api\System.dll", "$api\System.Core.dll", "$api\Facades\netstandard.dll")
+$unityEngine = Get-ChildItem "$ed\Managed\UnityEngine" -Filter "UnityEngine*.dll" | ForEach-Object FullName
+$unityEditor = Get-ChildItem "$ed\Managed\UnityEngine" -Filter "UnityEditor*.dll" | ForEach-Object FullName
+$nunit = Get-ChildItem "$ed\Resources\PackageManager\BuiltInPackages\com.unity.ext.nunit" -Recurse -Filter nunit.framework.dll | Select-Object -First 1 -ExpandProperty FullName
+
+$failed = $false
+function Invoke-Csc($name, $sources, $refs) {
+    $rsp = Join-Path $out "$name.rsp"
+    $lines = @("-nologo", "-nostdlib", "-target:library", "-langversion:9.0", "-nowarn:1701,1702,0649", "-out:$(Join-Path $out "$name.dll")")
+    $lines += $refs | ForEach-Object { "-r:`"$_`"" }
+    $lines += $sources | ForEach-Object { "`"$_`"" }
+    Set-Content -Path $rsp -Value $lines -Encoding utf8
+    Write-Output "=== $name ==="
+    & $dotnet $csc "@$rsp"
+    if ($LASTEXITCODE -ne 0) { $script:failed = $true; Write-Output "FAILED" } else { Write-Output "OK" }
+}
+
+$scripts = "$project\Assets\_Project\Scripts"
+$runtimeSrc = Get-ChildItem $scripts -Recurse -Filter *.cs | Where-Object { $_.FullName -notlike "$scripts\Editor\*" } | ForEach-Object FullName
+Invoke-Csc "LastArk.Runtime" $runtimeSrc ($baseRefs + $unityEngine + $newtonsoft)
+
+$editorSrc = Get-ChildItem "$scripts\Editor" -Recurse -Filter *.cs | ForEach-Object FullName
+Invoke-Csc "LastArk.Editor" $editorSrc ($baseRefs + $unityEngine + $unityEditor + $newtonsoft + (Join-Path $out "LastArk.Runtime.dll"))
+
+$testSrc = @(Get-ChildItem "$project\Assets\_Project\Tests" -Recurse -Filter *.cs | ForEach-Object FullName) + "$PSScriptRoot\CompileCheckStubs\LogAssertStub.cs"
+Invoke-Csc "LastArk.Tests" $testSrc ($baseRefs + $unityEngine + $newtonsoft + $nunit + (Join-Path $out "LastArk.Runtime.dll"))
+
+if ($failed) { exit 1 }

@@ -1,0 +1,47 @@
+# 개발 진행 상황
+
+**마지막 갱신**: 2026-12-15
+**현재 단계**: Phase 1 — 코드 작성·컴파일 확인 완료, **Unity 에디터에서 첫 실행·검증 대기**
+
+## 환경
+- 프로젝트 위치: `C:\Dev\LastArk` (Unity 6.6 `6000.6.12f1`, Universal 3D 템플릿)
+- Unity 6.3 (`6000.3.30f1`)도 설치됨 (다른 프로젝트 `wuxiaidleRPG`용, LAST ARK와 무관)
+- Git: 로컬 저장소(main) 생성, 첫 커밋 완료. GitHub 원격 저장소는 아직 없음 → GitHub Desktop으로 Publish 필요
+- 명령줄 git 없음. Claude는 GitHub Desktop 내장 git 사용
+- Unity 라이선스: 명령줄 실행 시 "No valid Unity Editor license"로 종료됨 (Personal 라이선스는 batchmode 불가, Hub 로그인 필요). 에디터 실행·테스트는 개발자가 Unity Hub에서 진행
+- 컴파일 확인: `Tools\compile-check.ps1` (Unity 없이 컴파일 오류만 확인)
+
+## 완료
+- [x] 기획 검토 (Docs/DESIGN_REVIEW.md) 및 미결정 사항 확정
+- [x] 문서 세트 작성
+- [x] Unity 프로젝트 생성 (템플릿 압축 해제까지. 첫 Import는 에디터에서 진행)
+- [x] Phase 1 코드: GameContext, GameBootstrap, SeededRandom, SystemClock, GameDatabase, BalanceConfig,
+      SaveData/PlayerData/BaseData, SaveService(원자적 저장·백업·손상 파일 보관·버전 변환), LocalFileStorage,
+      ArkDebugView(임시 확인 화면), 에디터 메뉴 "LastArk > Phase 1 설정 실행", Play 시 Boot부터 시작
+- [x] EditMode 테스트 9개 작성 (SaveServiceTests 6, CoreTests 3)
+- [x] compile-check.ps1로 Runtime/Editor/Tests 컴파일 오류 0 확인
+
+## 진행 중 — Phase 1 완료 조건 (ROADMAP.md)
+- [ ] Unity Hub에서 프로젝트 열기 → Console 오류 0
+- [ ] 메뉴 LastArk > Phase 1 설정 실행
+- [ ] Play 시 Boot → Ark 이동, Boot count 증가
+- [ ] 재실행 시 값 유지 (Gold 등)
+- [ ] save.json 손상 시 백업 복구
+- [ ] Test Runner에서 EditMode 테스트 전부 통과
+- [ ] GitHub에 Publish
+
+## 확정된 결정
+- 2026-12-15 C6: 전멸 시 쓰러진 영웅 전원 영구 사망 (보완: 무료 후퇴, 예상 생존율 표시)
+- 2026-12-15 과금 요소 전체 삭제
+- 2026-12-15 C1: 직업 구조 = 무직 → 1차 5종 평면 → 상위 직업 ("전사" 단계 없음)
+- 2026-12-15 C2: 전직 = 조건 충족 → 플레이어 승인, 희망 직업과 다르면 충성도 감소
+- 2026-12-15 C3: 출전 인원 구간을 지역 구간에 맞춤 (1~10: 5명, 11~30: 10명 …)
+- 2026-12-15 C4: 태생 = 초기 능력치·스킬, 잠재력 = 성장률. 승급 비용 동일(저태생 할인 없음)
+- 2026-12-15 C5: MVP 소환 확률 1성 55 / 2성 33 / 3성 12
+- 2026-12-15 C9: 상태 지표 = 피로도·스트레스·충성도 3종
+- 2026-12-15 C12: 은퇴 + 명예의 전당 + 영웅 합성(전승, 계승자·전승자 지정). 전승 규칙·초기 수치 확정
+- 2026-12-15 보유 한도 = 거점 수용 인원 (Lv1 10명, Lv2 20명 = MVP 최대)
+- 2026-12-15 화면 방향: 가로 (기준 1920×1080)
+
+## 미결정 사항
+- C7: 영구 사망 = "해당 단계 최초 클리어 전 도전"에만 적용 — 로드맵은 이 권장안 기준, Phase 4 전까지 확인 필요
