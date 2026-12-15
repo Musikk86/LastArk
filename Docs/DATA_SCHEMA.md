@@ -73,6 +73,8 @@
 
 ## 저장 형식 메모
 - enum(성별·잠재력 등)은 숫자가 아니라 글자로 저장한다 (`"potential": "SS"`). 순서를 바꿔도 저장 파일이 깨지지 않는다.
+- 자원 키는 `ResourceIds`(gold, summon_stone, ascension_stone). PlayerData `totalSummons` 구현(Phase 2).
+- SaveData `hallOfFame` 구현(Phase 2 2단계). HallOfFameEntry의 `successorHeroId`·`inheritedItems`는 Phase 6 전승에서 사용.
 - Phase 2 1단계 구현 상태: HeroData는 식별·등급·능력치·개성·상태(condition)·isAlive·summonedAtUtc·사망 정보까지 구현. appearance·skillIds·proficiencies·equipment·injury·기록·전승 필드는 해당 Phase에서 추가.
 
 ## 정의 데이터 (ScriptableObject, `Assets/_Project/GameData/`)

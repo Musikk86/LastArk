@@ -24,6 +24,9 @@ namespace LastArk.Data.Runtime
         /// <summary>보유 중인(살아 있는) 영웅.</summary>
         public List<HeroData> heroes = new List<HeroData>();
 
+        /// <summary>명예의 전당: 은퇴한 영웅 기록.</summary>
+        public List<HallOfFameEntry> hallOfFame = new List<HallOfFameEntry>();
+
         public static SaveData CreateNew(long nowUtc)
         {
             var data = new SaveData();

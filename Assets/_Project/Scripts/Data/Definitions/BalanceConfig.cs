@@ -24,6 +24,27 @@ namespace LastArk.Data.Definitions
         [Tooltip("영웅별로 보관할 일반 기록 최대 개수 (중요 기록은 제외)")]
         [SerializeField] private int logMaxEntriesPerHero = 100;
 
+        [Header("소환")]
+        [Tooltip("사용할 소환 확률표 (SummonRateTable id). MVP: summon_mvp")]
+        [SerializeField] private string activeSummonTableId = "summon_mvp";
+
+        [Tooltip("영웅 1명 소환에 드는 소환석 개수")]
+        [Min(0)]
+        [SerializeField] private int summonStoneCost = 1;
+
+        [Tooltip("여러 번 소환 버튼의 횟수")]
+        [Min(1)]
+        [SerializeField] private int multiSummonCount = 10;
+
+        [Header("새 게임 시작 자원")]
+        [SerializeField] private int startingSummonStones = 10;
+        [SerializeField] private int startingGold = 0;
+
+        [Header("은퇴 (C12)")]
+        [Tooltip("단순 은퇴 보상: 승급석 = 태생 등급 × 이 값")]
+        [Min(0)]
+        [SerializeField] private int retireAscensionStonesPerBirthStar = 1;
+
         [Header("영웅 생성 - 잠재력 (F, E, D, C, B, A, S, SS, SSS 순서)")]
         [Tooltip("잠재력 등급별 생성 확률(%)")]
         [SerializeField] private float[] potentialRates = { 10f, 18f, 22f, 20f, 14f, 9f, 5f, 1.6f, 0.4f };
@@ -80,6 +101,13 @@ namespace LastArk.Data.Definitions
 
         public float OfflineMaxHours => offlineMaxHours;
         public int LogMaxEntriesPerHero => logMaxEntriesPerHero;
+
+        public string ActiveSummonTableId => activeSummonTableId;
+        public int SummonStoneCost => summonStoneCost;
+        public int MultiSummonCount => multiSummonCount;
+        public int StartingSummonStones => startingSummonStones;
+        public int StartingGold => startingGold;
+        public int RetireAscensionStonesPerBirthStar => retireAscensionStonesPerBirthStar;
 
         public float[] PotentialRates => potentialRates;
         public float BaseGrowthPerLevel => baseGrowthPerLevel;

@@ -1,6 +1,8 @@
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
+using LastArk.Systems.Heroes;
 using LastArk.Systems.Save;
+using LastArk.Systems.Summon;
 using UnityEngine;
 
 namespace LastArk.Core
@@ -26,6 +28,12 @@ namespace LastArk.Core
         /// <summary>마지막 불러오기 결과 (새 게임 / 정상 / 백업 복구).</summary>
         public LoadResult LastLoadResult { get; private set; }
 
+        /// <summary>소환 (LoadGame 이후 사용 가능).</summary>
+        public SummonService Summon { get; private set; }
+
+        /// <summary>은퇴 (LoadGame 이후 사용 가능).</summary>
+        public RetirementService Retirement { get; private set; }
+
         private GameContext(GameDatabase database, BalanceConfig balance, IRandom random, IClock clock,
             SaveService saveService)
         {
@@ -47,7 +55,15 @@ namespace LastArk.Core
         {
             LastLoadResult = SaveService.Load(out var data);
             Save = data;
-            Debug.Log($"[LastArk] 불러오기 결과: {LastLoadResult}");
+            if (LastLoadResult == LoadResult.NewGame)
+            {
+                NewGameSetup.Apply(Save, Balance);
+            }
+
+            // 서비스는 지금 불러온 저장 데이터를 대상으로 동작한다
+            Summon = new SummonService(Database, Balance, Random, Clock, Save);
+            Retirement = new RetirementService(Balance, Clock, Save);
+            Debug.Log($"[LastArk] 불러오기 결과: {LastLoadResult} (영웅 {Save.heroes.Count}명)");
         }
 
         public void SaveGame()

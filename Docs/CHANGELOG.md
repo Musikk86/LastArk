@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-16 (Phase 2 2단계: 소환·은퇴)
+- SummonService(1회/10회 소환, 보유 한도·소환석 검사, 실패 시 아무것도 바꾸지 않음), RetirementService(단순 은퇴 → 명예의 전당, 승급석 태생 × 1)
+- 저장 데이터: SaveData.hallOfFame, HallOfFameEntry, PlayerData.totalSummons (필드 추가라 버전 1 유지)
+- BalanceConfig: 소환 확률표 선택, 소환 비용, 여러 번 소환 횟수, 시작 자원, 은퇴 보상
+- 새 게임 시작 시 소환석 10개 (NewGameSetup)
+- ArkDebugView를 소환·은퇴 확인 화면으로 확장 (한국어 표시)
+- 테스트 17개 추가 (총 41개)
+
 ## 2026-12-15 (Phase 2 1단계 완료)
 - 에디터 검증: 정의 에셋 34개 생성, 영웅 무작위 생성 확인, EditMode 테스트 24/24 통과
 

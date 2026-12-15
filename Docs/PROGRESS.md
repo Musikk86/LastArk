@@ -1,9 +1,9 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-15
-**현재 단계**: **Phase 2 영웅 시스템 — 1단계 완료(에디터 검증), 다음 2단계**
+**현재 단계**: **Phase 2 영웅 시스템 — 2단계(소환·은퇴) 코드 완료, 에디터 확인 대기**
 - 1단계: 데이터·영웅 생성 ✅ (2026-12-15)
-- 2단계: 소환·저장 (SummonService, 보유 한도, 단순 은퇴, 명예의 전당) ← 다음
+- 2단계: 소환·저장 (SummonService, 보유 한도, 단순 은퇴, 명예의 전당) ← 지금 (에디터 확인 필요)
 - 3단계: 화면 (소환, 목록, 상세)
 
 ## 환경
@@ -33,6 +33,15 @@
 - [x] 테스트 추가: HeroFactoryTests 12개(값 3개 포함), StatCalculatorTests 3개 → 총 24개
 - [x] compile-check: 게임 빌드·에디터·테스트 모두 오류 0
 - [x] 에디터 확인 (2026-12-15): 정의 에셋 34개 생성·등록, 재실행 시 34개 건너뜀(덮어쓰기 없음), Console에 영웅 10명 정상 출력, Test Runner 24/24 통과
+
+## Phase 2 2단계 (2026-12-16 코드 작성)
+- [x] SummonService: 보유 한도 → 소환석 → 등급 추첨 → 생성, 실패 시 변경 없음, HeroesSummoned 이벤트
+- [x] RetirementService: 명예의 전당 기록 + 승급석(태생 × 1), 사망 영웅 은퇴 불가, HeroRetired 이벤트
+- [x] HallOfFameEntry, SaveData.hallOfFame, PlayerData.totalSummons·TrySpendResource, ResourceIds
+- [x] 새 게임 시작 자원(소환석 10) — NewGameSetup
+- [x] 확인 화면(ArkDebugView): 자원·보유 인원 표시, 소환석 +10, 1회/10회 소환, 영웅 목록·은퇴(확인 단계), 명예의 전당. 소환·은퇴 즉시 저장
+- [x] 테스트 17개 추가 (SummonServiceTests 10, RetirementServiceTests 7) → 총 41개, compile-check 통과
+- [ ] 에디터 확인: Play → 소환·한도 차단·은퇴·재실행 후 유지, Test Runner 41/41
 
 ## Phase 1 완료 조건 (ROADMAP.md) — 2026-12-15 검증
 - [x] Unity Hub에서 프로젝트 열기 → 컴파일 오류 0 (Logs\Editor.log 확인, 2026-12-15)
