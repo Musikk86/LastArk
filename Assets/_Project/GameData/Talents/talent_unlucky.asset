@@ -14,6 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.TalentDef
   id: talent_unlucky
   displayName: "\uBD88\uC6B4"
-  description: "\uC880\uCC98\uB7FC \uC6B4\uC774 \uB530\uB974\uC9C0 \uC54A\uB294\uB2E4."
+  description: "\uC880\uCC98\uB7FC \uC6B4\uC774 \uB530\uB974\uC9C0 \uC54A\uB294\uB2E4. \uCE58\uBA85\uD0C0 \uD655\uB960 \u22123%p."
   isPositive: 0
   weight: 1
+  discoveryTrigger: 5
+  triggerThreshold: 5
+  discoveryChance: 0.3
+  maxHpRatio: 0
+  physicalAttackRatio: 0
+  magicAttackRatio: 0
+  critChanceBonus: -0.03
+  evasionBonus: 0
+  lowHpAttackRatio: 0
+  lowHpThreshold: 0.3
+  rescueTimeBonus: 0
+  commandPointsBonus: 0
+  aptitudeRatio: 0
+  aptitudeJobIds: []
+  lateGrowthFromLevel: 0
+  lateGrowthMultiplier: 1

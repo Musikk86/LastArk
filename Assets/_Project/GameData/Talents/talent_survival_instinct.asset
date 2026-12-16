@@ -14,6 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.TalentDef
   id: talent_survival_instinct
   displayName: "\uC0DD\uC874 \uBCF8\uB2A5"
-  description: "\uCE58\uBA85\uC801\uC778 \uC0C1\uD669\uC5D0\uC11C \uC0B4\uC544\uB0A8\uC744 \uD655\uB960\uC774 \uC624\uB978\uB2E4."
+  description: "\uC4F0\uB7EC\uC838\uB3C4 \uC27D\uAC8C \uC228\uC774 \uB04A\uC5B4\uC9C0\uC9C0 \uC54A\uB294\uB2E4. \uAD6C\uC870 \uC2DC\uAC04 +5\uCD08."
   isPositive: 1
   weight: 0.8
+  discoveryTrigger: 6
+  triggerThreshold: 1
+  discoveryChance: 0.3
+  maxHpRatio: 0
+  physicalAttackRatio: 0
+  magicAttackRatio: 0
+  critChanceBonus: 0
+  evasionBonus: 0
+  lowHpAttackRatio: 0
+  lowHpThreshold: 0.3
+  rescueTimeBonus: 5
+  commandPointsBonus: 0
+  aptitudeRatio: 0
+  aptitudeJobIds: []
+  lateGrowthFromLevel: 0
+  lateGrowthMultiplier: 1

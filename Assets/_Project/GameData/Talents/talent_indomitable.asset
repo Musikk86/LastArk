@@ -14,6 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.TalentDef
   id: talent_indomitable
   displayName: "\uBD88\uAD74"
-  description: "\uC4F0\uB7EC\uC9C0\uAE30 \uC9C1\uC804\uC5D0 \uC804\uD22C \uB2A5\uB825\uC774 \uC624\uB978\uB2E4."
+  description: "\uC4F0\uB7EC\uC9C0\uAE30 \uC9C1\uC804\uC5D0 \uB354 \uAC15\uD574\uC9C4\uB2E4. HP 30% \uC774\uD558\uC5D0\uC11C \uACF5\uACA9\uB825 +30%."
   isPositive: 1
   weight: 0.8
+  discoveryTrigger: 3
+  triggerThreshold: 0.3
+  discoveryChance: 0.3
+  maxHpRatio: 0
+  physicalAttackRatio: 0
+  magicAttackRatio: 0
+  critChanceBonus: 0
+  evasionBonus: 0
+  lowHpAttackRatio: 0.3
+  lowHpThreshold: 0.3
+  rescueTimeBonus: 0
+  commandPointsBonus: 0
+  aptitudeRatio: 0
+  aptitudeJobIds: []
+  lateGrowthFromLevel: 0
+  lateGrowthMultiplier: 1

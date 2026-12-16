@@ -14,6 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.TalentDef
   id: talent_born_commander
   displayName: "\uD0C0\uACE0\uB09C \uC9C0\uD718\uAD00"
-  description: "\uD30C\uD2F0 \uC804\uCCB4\uC758 \uC804\uD22C \uD6A8\uC728\uC774 \uC624\uB978\uB2E4."
+  description: "\uC704\uAE30\uC5D0\uC11C \uB3D9\uB8CC\uB97C \uC6C0\uC9C1\uC774\uB294 \uBC95\uC744 \uC548\uB2E4. \uD30C\uD2F0 \uC2DC\uC791 \uC9C0\uD718 \uD3EC\uC778\uD2B8 +1."
   isPositive: 1
   weight: 0.6
+  discoveryTrigger: 7
+  triggerThreshold: 1
+  discoveryChance: 0.3
+  maxHpRatio: 0
+  physicalAttackRatio: 0
+  magicAttackRatio: 0
+  critChanceBonus: 0
+  evasionBonus: 0
+  lowHpAttackRatio: 0
+  lowHpThreshold: 0.3
+  rescueTimeBonus: 0
+  commandPointsBonus: 1
+  aptitudeRatio: 0
+  aptitudeJobIds: []
+  lateGrowthFromLevel: 0
+  lateGrowthMultiplier: 1
