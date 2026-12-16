@@ -94,7 +94,8 @@ namespace LastArk.Presentation.UI
 
             header.text = $"{HeroFormat.ColoredStars(hero.currentStar)}  <b>{hero.name}</b>";
             subHeader.text =
-                $"{HeroFormat.GenderLabel(hero.gender)} · {hero.age}세 · {HeroFormat.NameOf<NameTableDef>(db, hero.originWorldId)} {hero.originCountry} 출신";
+                $"{HeroFormat.GenderLabel(hero.gender)} · {hero.age}세 · {HeroFormat.NameOf<NameTableDef>(db, hero.originWorldId)} {hero.originCountry} 출신" +
+                $" · 소환일 {HeroFormat.LocalDate(hero.summonedAtUtc)}";
 
             // 1열: 기본 정보
             var info = new StringBuilder();
@@ -127,8 +128,6 @@ namespace LastArk.Presentation.UI
             info.AppendLine();
             AppendTitle(info, "희망 직업");
             info.AppendLine(JoinNames<JobDef>(db, hero.desiredJobIds, "없음"));
-            info.AppendLine();
-            info.AppendLine(Dim($"소환일 {HeroFormat.LocalDate(hero.summonedAtUtc)}"));
             infoColumn.text = info.ToString();
 
             // 2열: 능력치
@@ -202,13 +201,12 @@ namespace LastArk.Presentation.UI
 
             traits.AppendLine();
             AppendTitle(traits, "상태");
-            traits.AppendLine($"피로도<pos=40%>{hero.condition.fatigue}");
-            traits.AppendLine($"스트레스<pos=40%>{hero.condition.stress}");
-            traits.AppendLine($"충성도<pos=40%>{hero.condition.loyalty}");
+            // 두 줄로 줄여 아래쪽 버튼과 겹치지 않게 한다
+            traits.AppendLine($"피로도 {hero.condition.fatigue}<pos=33%>스트레스 {hero.condition.stress}<pos=66%>충성도 {hero.condition.loyalty}");
             var injury = HeroFormat.InjuryLabel(hero, root.Context.Clock.UtcNowSeconds);
             traits.AppendLine(string.IsNullOrEmpty(injury)
-                ? "부상<pos=40%>없음"
-                : $"부상<pos=40%><color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}>{injury}</color>");
+                ? "부상 없음"
+                : $"부상 <color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}>{injury}</color>");
             traitColumn.text = traits.ToString();
             BuildJobChangeButtons();
             UpdateAscendButton();
@@ -401,8 +399,12 @@ namespace LastArk.Presentation.UI
         private TextMeshProUGUI CreateColumn(UiFactory ui, string name, float from, float to)
         {
             var column = ui.Text(name, transform, "", UiTheme.FontSmall, UiTheme.Text, TextAlignmentOptions.TopLeft);
-            UiFactory.Place(column.rectTransform, new Vector2(from, 0f), new Vector2(to, 1f), new Vector2(30f, 110f), new Vector2(-10f, -150f));
-            column.lineSpacing = 12f;
+            // 아래쪽 버튼(높이 70 + 여백 24) 위에서 끝나게 하고, 내용이 넘치면 글자를 줄여 칸 안에 맞춘다
+            UiFactory.Place(column.rectTransform, new Vector2(from, 0f), new Vector2(to, 1f), new Vector2(30f, 120f), new Vector2(-10f, -150f));
+            column.lineSpacing = 6f;
+            column.enableAutoSizing = true;
+            column.fontSizeMax = UiTheme.FontSmall;
+            column.fontSizeMin = 16f;
             return column;
         }
 
