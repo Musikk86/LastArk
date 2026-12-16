@@ -95,7 +95,7 @@
 | StageDef 단계 | Stages | `stageNumber`, `dangerous`(위험 단계: 최초 클리어 전 영구 사망), `partySize`, `monsterIds`(같은 id 여러 번 = 여러 마리), `missionType`(Annihilation 섬멸 / BossHunt 보스 토벌), `monsterHpMultiplier`·`monsterAttackMultiplier`(일반 몬스터만), `expReward`(승리 시 영웅당), `goldReward`(승리 시), `firstClearGold`, `firstClearSummonStones`. 해금 = 앞 번호 단계 클리어(저장 필드 없음, clearedStageIds로 판단) |
 | MonsterDef 몬스터 | Monsters | `role`, `isBoss`, `maxHp`, `attack`, `damageType`, `physicalDefense`, `magicDefense`, `attackInterval`, `attackRange`, `moveSpeed`, `accuracy`, `evasion`, `critChance`, `skillId`, 보스 페이즈 `enrageHpRatio`(0 = 없음)·`enrageAttackMultiplier`·`enrageIntervalMultiplier`·`enrageSkillId` |
 | PersonalityDef 성격 | Personalities | `weight`, `exclusiveWithIds`(함께 가질 수 없는 성격) |
-| TalentDef 재능 | Talents | `isPositive`, `weight` (효과는 Phase 5) |
+| TalentDef 재능 | Talents | `isPositive`, `weight`, 발견(Phase 5): `discoveryTrigger`(TalentTrigger), `triggerThreshold`, `discoveryChance`, 효과: `maxHpRatio`, `physicalAttackRatio`, `magicAttackRatio`, `critChanceBonus`, `evasionBonus`, `lowHpAttackRatio`/`lowHpThreshold`, `rescueTimeBonus`, `commandPointsBonus`, `aptitudeRatio`/`aptitudeJobIds`, `lateGrowthFromLevel`/`lateGrowthMultiplier` |
 | NameTableDef 이름표 | Names | 세계 하나: `countries`, `maleNames`, `femaleNames`, `familyNames`, `familyNameFirst` |
 | SummonRateTable 소환 확률 | Summon | `starRates`(1성부터 %) — `summon_mvp`, `summon_standard` |
 
