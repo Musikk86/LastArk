@@ -20,3 +20,7 @@ MonoBehaviour:
   attackRange: 1.2
   damageType: 0
   skillId: skill_taunt
+  aptitudeStyle: 0
+  aptitudeMetric: 2
+  aptitudePerAction: 1
+  aptitudeRequired: 150

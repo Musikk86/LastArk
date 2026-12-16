@@ -20,3 +20,7 @@ MonoBehaviour:
   attackRange: 1.2
   damageType: 0
   skillId: skill_power_strike
+  aptitudeStyle: 0
+  aptitudeMetric: 1
+  aptitudePerAction: 2
+  aptitudeRequired: 150

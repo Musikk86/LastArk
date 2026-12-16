@@ -20,3 +20,7 @@ MonoBehaviour:
   attackRange: 5
   damageType: 1
   skillId: skill_heal
+  aptitudeStyle: 3
+  aptitudeMetric: 3
+  aptitudePerAction: 4
+  aptitudeRequired: 150

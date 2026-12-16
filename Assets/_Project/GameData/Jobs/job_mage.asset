@@ -20,3 +20,7 @@ MonoBehaviour:
   attackRange: 5.5
   damageType: 1
   skillId: skill_fireball
+  aptitudeStyle: 2
+  aptitudeMetric: 1
+  aptitudePerAction: 1
+  aptitudeRequired: 150

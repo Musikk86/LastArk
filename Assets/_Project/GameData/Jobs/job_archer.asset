@@ -20,3 +20,7 @@ MonoBehaviour:
   attackRange: 6
   damageType: 0
   skillId: skill_aimed_shot
+  aptitudeStyle: 1
+  aptitudeMetric: 1
+  aptitudePerAction: 1
+  aptitudeRequired: 150
