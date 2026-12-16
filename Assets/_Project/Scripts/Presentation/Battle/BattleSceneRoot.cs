@@ -52,6 +52,15 @@ namespace LastArk.Presentation.Battle
         private int shownPoints = -1;
         private int logCount;
 
+        // 메모리 할당 측정 (에디터·개발 빌드만). 전투가 끝나면 Editor.log에 요약을 남긴다
+        private AllocationCounter allocationCounter;
+        private bool expectedAllocationThisFrame; // 사건 기록·남은 시간 글자처럼 원래 할당이 있는 프레임
+        private int measuredFrames;
+        private int framesWithExpectedAllocation;
+        private int framesWithUnexpectedAllocation;
+        private int unexpectedAllocations;
+        private int maxUnexpectedInFrame;
+
         private void Awake()
         {
             if (GameContext.Current == null)
@@ -102,6 +111,11 @@ namespace LastArk.Presentation.Battle
             AddLog(battle.Rules.Lethal
                 ? "위험 단계입니다. 쓰러진 동료를 제때 구조하세요."
                 : "전투 시작");
+
+            if (Application.isEditor || Debug.isDebugBuild)
+            {
+                allocationCounter = new AllocationCounter();
+            }
         }
 
         private void Update()
@@ -111,6 +125,29 @@ namespace LastArk.Presentation.Battle
                 return;
             }
 
+            var measuring = allocationCounter != null && allocationCounter.IsAvailable && Time.frameCount > 2;
+            expectedAllocationThisFrame = false;
+            if (measuring)
+            {
+                allocationCounter.Begin();
+            }
+
+            TickBattle();
+
+            if (measuring)
+            {
+                RecordAllocations(allocationCounter.End());
+            }
+
+            if (battle.IsFinished)
+            {
+                FinishBattle();
+            }
+        }
+
+        /// <summary>한 프레임 분량의 전투 진행과 화면 갱신 (할당 측정 대상).</summary>
+        private void TickBattle()
+        {
             // 확인 창이 떠 있는 동안은 멈춘다
             if (!confirmDialog.gameObject.activeSelf)
             {
@@ -145,11 +182,41 @@ namespace LastArk.Presentation.Battle
             }
 
             RefreshTopBar();
+        }
 
-            if (battle.IsFinished)
+        private void RecordAllocations(int count)
+        {
+            measuredFrames++;
+            if (count == 0)
             {
-                FinishBattle();
+                return;
             }
+
+            if (expectedAllocationThisFrame)
+            {
+                framesWithExpectedAllocation++;
+                return;
+            }
+
+            framesWithUnexpectedAllocation++;
+            unexpectedAllocations += count;
+            if (count > maxUnexpectedInFrame)
+            {
+                maxUnexpectedInFrame = count;
+            }
+        }
+
+        private void LogAllocationReport()
+        {
+            if (allocationCounter == null || !allocationCounter.IsAvailable || measuredFrames == 0)
+            {
+                return;
+            }
+
+            var verdict = framesWithUnexpectedAllocation == 0 ? "정상" : "확인 필요";
+            Debug.Log($"[LastArk] 전투 화면 메모리 할당 측정: {verdict} — 측정 프레임 {measuredFrames}개, " +
+                      $"예상 밖 할당 프레임 {framesWithUnexpectedAllocation}개 (총 {unexpectedAllocations}회, 한 프레임 최대 {maxUnexpectedInFrame}회), " +
+                      $"사건 기록·시간 글자로 인한 예상된 할당 프레임 {framesWithExpectedAllocation}개");
         }
 
         private void OnApplicationQuit()
@@ -177,6 +244,7 @@ namespace LastArk.Presentation.Battle
         {
             var result = context.Expedition.Finish(session);
             context.SaveGame(); // 영구 사망은 바로 저장한다
+            LogAllocationReport();
             speedButton.interactable = false;
             retreatButton.interactable = false;
             resultPanel.Show(result, context.Clock.UtcNowSeconds);
@@ -259,6 +327,7 @@ namespace LastArk.Presentation.Battle
 
         private void AddLog(string line)
         {
+            expectedAllocationThisFrame = true;
             // 가장 오래된 줄을 밀어내고 새 줄을 넣는다 (일이 생길 때만 문자열을 만든다)
             if (logCount < LogLines)
             {
@@ -289,6 +358,7 @@ namespace LastArk.Presentation.Battle
             if (timeLeft != shownTimeLeft)
             {
                 shownTimeLeft = timeLeft;
+                expectedAllocationThisFrame = true;
                 timeText.text = $"남은 시간 {timeLeft / 60}:{timeLeft % 60:00}"; // 1초에 한 번만 바뀐다
             }
 
