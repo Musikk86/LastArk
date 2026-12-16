@@ -265,11 +265,11 @@ namespace LastArk.Data.Definitions
             mana.EditorSetGrowthEffects(0.5f, new[] { "job_mage", "job_cleric" });
 
             var indomitable = Talent("talent_indomitable", "불굴", "쓰러지기 직전에 더 강해진다. HP 30% 이하에서 공격력 +30%.", true, 0.8f);
-            indomitable.EditorSetDiscovery(TalentTrigger.SurvivedLowHp, 0.3f);
+            indomitable.EditorSetDiscovery(TalentTrigger.SurvivedLowHp, 0.5f);
             indomitable.EditorSetBattleEffects(0.3f, 0.3f);
 
             var sense = Talent("talent_absolute_sense", "절대감각", "공격과 기습을 먼저 알아챈다. 회피 +10.", true, 0.7f);
-            sense.EditorSetDiscovery(TalentTrigger.Evasions, 4);
+            sense.EditorSetDiscovery(TalentTrigger.Evasions, 3);
             sense.EditorSetStatEffects(evasion: 10);
 
             // 장비가 생기는 Phase 6에서 효과·발견 조건을 정한다
@@ -288,7 +288,7 @@ namespace LastArk.Data.Definitions
             frail.EditorSetStatEffects(-0.1f);
 
             var unlucky = Talent("talent_unlucky", "불운", "좀처럼 운이 따르지 않는다. 치명타 확률 −3%p.", false, 1f);
-            unlucky.EditorSetDiscovery(TalentTrigger.Misses, 5);
+            unlucky.EditorSetDiscovery(TalentTrigger.Misses, 2);
             unlucky.EditorSetStatEffects(critBonus: -0.03f);
 
             return new List<TalentDef>

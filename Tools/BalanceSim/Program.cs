@@ -1,4 +1,4 @@
-// 난이도 모의 전투 (Unity 없이 실행). StageDifficultyReportTests와 같은 조건으로 단계 × 레벨 승률표를 출력한다.
+﻿// 난이도 모의 전투 (Unity 없이 실행). StageDifficultyReportTests와 같은 조건으로 단계 × 레벨 승률표를 출력한다.
 // 사용: powershell -File Tools\balance-sim.ps1 [칸마다 전투 수, 기본 20]
 using System;
 using System.Collections.Generic;
@@ -7,6 +7,7 @@ using LastArk.Core;
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
 using LastArk.Systems.Combat;
+using LastArk.Systems.Expedition;
 using LastArk.Systems.Heroes;
 using UnityEngine;
 
@@ -34,6 +35,12 @@ namespace LastArk.Tools
             if (args.Length > 2 && args[2] == "styles")
             {
                 return RunStyles(database, balance, stages, battles, seedOffset);
+            }
+
+            // "talents": 재능 발견 조건을 전투 한 번에 채우는 비율 (혼합 파티, 적정 레벨 +2 — 반복 사냥 상황)
+            if (args.Length > 2 && args[2] == "talents")
+            {
+                return RunTalents(database, balance, stages, battles, seedOffset);
             }
 
             Console.WriteLine($"[난이도 모의 전투] 무직 1성×3 + 2성×2, 칸마다 {battles}전, 구조 없음 (승률 % / 평균 쓰러짐 수)");
@@ -111,6 +118,74 @@ namespace LastArk.Tools
 
                 var w = Math.Max(1, wins);
                 Console.WriteLine($"{stage.StageNumber,2}    {100f * wins / count,4:0}%  | {meleeHits / w,6:0.0} / {meleeTaken / w,5:0.0}  | {rangedHits / w,9:0.0}  | {magicHits / w,7:0.0}  | {heals / w,7:0.0}  | {time / w,5:0}초");
+            }
+
+            return 0;
+        }
+
+        private static int RunTalents(GameDatabase database, BalanceConfig balance, List<StageDef> stages, int count,
+            int seedOffset)
+        {
+            var talents = new List<TalentDef>(database.GetAll<TalentDef>());
+            Console.WriteLine($"[재능 발견 조건] 혼합 파티(근접2·원거리·마법·치유), 적정 레벨+2, 단계마다 {count}전. 영웅 한 명이 전투 한 번에 조건을 채우는 비율 %");
+            var header = new StringBuilder("단계 ");
+            foreach (var t in talents)
+            {
+                header.Append($"| {t.DisplayName} ");
+            }
+
+            Console.WriteLine(header);
+            foreach (var stage in stages)
+            {
+                var level = stage.StageNumber + 2;
+                var met = new int[talents.Count];
+                var samples = 0;
+                for (var n = 0; n < count; n++)
+                {
+                    var seed = seedOffset + stage.StageNumber * 1000 + n;
+                    var factory = new HeroFactory(database, balance, new SeededRandom(seed * 31));
+                    var heroes = new List<HeroData>();
+                    var allies = new List<BattleUnit>();
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var hero = factory.Create(i < 3 ? 1 : 2, 0);
+                        hero.level = Math.Min(level, HeroLeveling.MaxLevel(hero, balance));
+                        hero.fightStyle = MixedStyles[i];
+                        heroes.Add(hero);
+                        allies.Add(BattleUnitFactory.FromHero(hero, database, balance));
+                    }
+
+                    var enemies = new List<BattleUnit>();
+                    foreach (var id in stage.MonsterIds)
+                    {
+                        enemies.Add(BattleUnitFactory.FromMonster(database.Get<MonsterDef>(id), database,
+                            stage.MonsterHpMultiplier, stage.MonsterAttackMultiplier));
+                    }
+
+                    var rules = new BattleRules { Lethal = false, WinOnBossDefeat = stage.MissionType == MissionType.BossHunt };
+                    var battle = new BattleSimulator(allies, enemies, balance, new SeededRandom(seed), rules);
+                    battle.RunToEnd();
+                    for (var i = 0; i < allies.Count; i++)
+                    {
+                        var record = ExpeditionRecords.Of(allies[i], allies, balance);
+                        samples++;
+                        for (var t = 0; t < talents.Count; t++)
+                        {
+                            if (TalentDiscovery.Meets(talents[t], heroes[i], record))
+                            {
+                                met[t]++;
+                            }
+                        }
+                    }
+                }
+
+                var line = new StringBuilder($"{stage.StageNumber,2}   ");
+                for (var t = 0; t < talents.Count; t++)
+                {
+                    line.Append($"| {100f * met[t] / samples,5:0}% ");
+                }
+
+                Console.WriteLine(line);
             }
 
             return 0;

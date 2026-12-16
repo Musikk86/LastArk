@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using LastArk.Core;
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
@@ -13,8 +13,9 @@ namespace LastArk.Systems.Heroes
     public static class TalentDiscovery
     {
         /// <returns>이번에 새로 발견한 재능 id 목록.</returns>
+        /// <param name="randomChance">조건을 못 채워도 드러날 확률 (BalanceConfig.TalentRandomDiscoveryChance, 우연한 발견)</param>
         public static List<string> Check(HeroData hero, BattleRecord record, GameDatabase database, IRandom random,
-            long nowUtc)
+            long nowUtc, float randomChance = 0f)
         {
             var found = new List<string>();
             if (hero.talents == null)
@@ -29,7 +30,8 @@ namespace LastArk.Systems.Heroes
                     continue;
                 }
 
-                if (!Meets(def, hero, record) || random.Value01() >= def.DiscoveryChance)
+                var chance = Meets(def, hero, record) ? def.DiscoveryChance : randomChance;
+                if (chance <= 0f || random.Value01() >= chance)
                 {
                     continue;
                 }

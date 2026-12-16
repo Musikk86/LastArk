@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using LastArk.Core;
 using LastArk.Data.Definitions;
@@ -274,15 +274,6 @@ namespace LastArk.Systems.Expedition
             save.player.AddResource(ResourceIds.SummonStone, report.SummonStones);
             save.player.AddResource(ResourceIds.AscensionStone, report.AscensionStones);
 
-            var partyRescues = 0;
-            foreach (var ally in session.Battle.Allies)
-            {
-                if (ally.State == UnitState.Rescued)
-                {
-                    partyRescues++;
-                }
-            }
-
             foreach (var unit in session.Battle.Allies)
             {
                 var hero = save.heroes.Find(h => h.id == unit.SourceId);
@@ -311,30 +302,13 @@ namespace LastArk.Systems.Expedition
                 }
 
                 // 재능 발견: 후퇴해도 전투에서 겪은 일은 그대로 (레벨 조건은 경험치 반영 뒤라 이번 레벨업도 포함)
-                gain.DiscoveredTalentIds = TalentDiscovery.Check(hero, RecordOf(unit, partyRescues), database, random,
-                    survival.NowUtc);
+                gain.DiscoveredTalentIds = TalentDiscovery.Check(hero, ExpeditionRecords.Of(unit, session.Battle.Allies, balance),
+                    database, random, survival.NowUtc, balance.TalentRandomDiscoveryChance);
 
                 report.Heroes.Add(gain);
             }
 
             return report;
-        }
-
-        /// <summary>전투 유닛의 기록을 재능 발견용 기록으로 옮긴다.</summary>
-        private BattleRecord RecordOf(BattleUnit unit, int partyRescues)
-        {
-            var melee = unit.AttackRange <= balance.DefaultMeleeRange + 0.5f && unit.AttackType == DamageType.Physical;
-            return new BattleRecord
-            {
-                MeleeHits = melee ? unit.HitsLanded : 0,
-                MagicActions = (unit.AttackType == DamageType.Magic ? unit.HitsLanded : 0) + unit.HealsDone,
-                Evasions = unit.Evasions,
-                Misses = unit.Misses,
-                LowestHpRatio = unit.LowestHpRatio,
-                WasDowned = unit.WasDowned,
-                WasRescued = unit.State == UnitState.Rescued,
-                PartyRescues = partyRescues
-            };
         }
     }
 }

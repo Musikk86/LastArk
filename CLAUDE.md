@@ -37,7 +37,7 @@
 - Claude는 Unity 에디터를 명령줄로 실행할 수 없음(라이선스). 코드 수정 후 `powershell -File Tools\compile-check.ps1`로 컴파일 확인, 실제 실행·테스트는 개발자에게 절차 안내
 - Unity 에디터 로그: **`Logs\Editor.log`** (프로젝트 폴더 안. Unity 6.6은 `%LOCALAPPDATA%\Unity\Editor\Editor.log`가 아니라 여기에 기록). 개발자가 에디터를 연 뒤 Console 대신 이 파일로 오류 확인
 - 게임 저장 위치(에디터): `%USERPROFILE%\AppData\LocalLow\DefaultCompany\LAST ARK\save\` (productName "LAST ARK" 기준)
-- 난이도 확인: `powershell -File Tools\balance-sim.ps1 [-Battles 20] [-SeedSet 0]` — Unity 없이 단계×레벨 승률표 (게임 코드 + `Tools\BalanceSim\UnityStubs.cs`를 .NET으로 실행). Unity의 StageDifficultyReportTests와 같은 결과. 전투·데이터 코드에 새 Unity API를 쓰면 스텁에 추가해야 함
+- 난이도 확인: `powershell -File Tools\balance-sim.ps1 [-Battles 20] [-SeedSet 0]` — Unity 없이 단계×레벨 승률표 (게임 코드 + `Tools\BalanceSim\UnityStubs.cs`를 .NET으로 실행). Unity의 StageDifficultyReportTests와 같은 결과. `-Styles`는 전투 방식별 행동 횟수, `-Talents`는 재능 발견 조건 달성률. 전투·데이터 코드에 새 Unity API를 쓰면 스텁에 추가해야 함
 - 한 파일 한 클래스, 파일명 = 클래스명.
 
 ## 절대 원칙 (게임 설계)

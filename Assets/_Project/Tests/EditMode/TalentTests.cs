@@ -161,6 +161,22 @@ namespace LastArk.Tests
         }
 
         [Test]
+        public void Discovery_RandomChance_RevealsEvenWithoutCondition()
+        {
+            var random = new SeededRandom(9);
+            var found = 0;
+            for (var i = 0; i < 2000; i++)
+            {
+                var hero = HeroWith("talent_smith_hands"); // 발견 조건 없음
+                found += TalentDiscovery.Check(hero, new BattleRecord { LowestHpRatio = 1f }, data.Database, random, Now,
+                    data.Balance.TalentRandomDiscoveryChance).Count;
+            }
+
+            Assert.That(found / 2000f, Is.InRange(data.Balance.TalentRandomDiscoveryChance - 0.01f,
+                data.Balance.TalentRandomDiscoveryChance + 0.01f), "우연한 발견");
+        }
+
+        [Test]
         public void Discovery_TriggerConditions()
         {
             var hero = HeroWith();

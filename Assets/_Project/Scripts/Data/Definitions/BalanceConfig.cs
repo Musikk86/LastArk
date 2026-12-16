@@ -1,4 +1,4 @@
-using LastArk.Data.Runtime;
+﻿using LastArk.Data.Runtime;
 using UnityEngine;
 
 namespace LastArk.Data.Definitions
@@ -197,6 +197,10 @@ namespace LastArk.Data.Definitions
         [Tooltip("전투 한 번에 직업 하나에 쌓을 수 있는 적성 최대치")]
         [Min(0)] [SerializeField] private int aptitudeMaxPerBattle = 30;
 
+        [Header("재능 (Phase 5)")]
+        [Tooltip("조건을 채우지 못해도 전투 한 번마다 숨은 재능 하나하나가 드러날 확률 (우연한 발견)")]
+        [Range(0f, 1f)] [SerializeField] private float talentRandomDiscoveryChance = 0.02f;
+
         [Tooltip("희망 직업으로 전직하면 충성도 변화 (C2)")]
         [SerializeField] private int desiredJobChangeLoyalty = 10;
 
@@ -241,6 +245,7 @@ namespace LastArk.Data.Definitions
         public float NoviceRangedRange => noviceRangedRange;
         public string NoviceHealSkillId => noviceHealSkillId;
         public int AptitudeMaxPerBattle => aptitudeMaxPerBattle;
+        public float TalentRandomDiscoveryChance => talentRandomDiscoveryChance;
         public int DesiredJobChangeLoyalty => desiredJobChangeLoyalty;
         public int UndesiredJobChangeLoyalty => undesiredJobChangeLoyalty;
         public string LoyalPersonalityId => loyalPersonalityId;
