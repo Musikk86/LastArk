@@ -72,9 +72,13 @@ namespace LastArk.Presentation.Battle
             return new Vector3(position.x, 0f, position.y);
         }
 
-        /// <summary>매 프레임: 위치를 부드럽게 따라가고 상태·HP바를 갱신한다.</summary>
-        public void Tick(float deltaTime, float rescueTimeLeft, Camera camera, RectTransform canvasRect)
+        /// <summary>
+        /// 매 프레임: 위치를 부드럽게 따라가고 상태·HP바를 갱신한다.
+        /// 상태나 글자가 바뀌었으면 true (그 순간에는 글자 처리로 작은 할당이 생길 수 있다 — 측정에서 "예상된 할당").
+        /// </summary>
+        public bool Tick(float deltaTime, float rescueTimeLeft, Camera camera, RectTransform canvasRect)
         {
+            var changed = false;
             // 서 있으면 캡슐 중심이 높이 1×크기, 누우면 반지름(0.5×크기)
             var lying = Unit.State == UnitState.Downed || Unit.State == UnitState.Dead;
             var target = ToWorld(Unit.Position) + Vector3.up * (body.localScale.y * (lying ? 0.5f : 1f));
@@ -84,6 +88,7 @@ namespace LastArk.Presentation.Battle
             if (Unit.State != shownState)
             {
                 ApplyState(Unit.State);
+                changed = true;
             }
 
             var ratio = Unit.HpRatio;
@@ -98,23 +103,22 @@ namespace LastArk.Presentation.Battle
             {
                 shownSeconds = seconds;
                 timerText.text = seconds > 0 ? SecondsLabel(seconds) : string.Empty;
+                changed = true;
             }
 
             if (!bar.gameObject.activeSelf)
             {
-                return;
+                return changed;
             }
 
             var screen = camera.WorldToScreenPoint(ToWorld(Unit.Position) + Vector3.up * BarHeightAboveGround);
-            if (screen.z < 0f)
-            {
-                return;
-            }
-
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out var local))
+            if (screen.z >= 0f &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out var local))
             {
                 bar.anchoredPosition = local;
             }
+
+            return changed;
         }
 
         private void ApplyState(UnitState state)

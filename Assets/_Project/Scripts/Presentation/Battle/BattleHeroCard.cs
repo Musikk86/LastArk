@@ -66,8 +66,8 @@ namespace LastArk.Presentation.Battle
 
         public RectTransform Rect => background.rectTransform;
 
-        /// <summary>값이 바뀔 때만 글자를 고친다.</summary>
-        public void Refresh(float rescueTimeLeft, bool canAffordRescue)
+        /// <summary>값이 바뀔 때만 글자를 고친다. 상태 문구가 바뀌었으면 true (메모리 측정에서 "예상된 할당").</summary>
+        public bool Refresh(float rescueTimeLeft, bool canAffordRescue)
         {
             var ratio = Unit.HpRatio;
             if (!Mathf.Approximately(ratio, shownRatio))
@@ -89,7 +89,7 @@ namespace LastArk.Presentation.Battle
             if (Unit.State == shownState && seconds == shownSeconds && rescuing == shownRescuing &&
                 canAffordRescue == shownCanAfford && goingToRescue == shownGoingToRescue)
             {
-                return;
+                return false;
             }
 
             shownGoingToRescue = goingToRescue;
@@ -137,6 +137,8 @@ namespace LastArk.Presentation.Battle
                     statusText.text = "전사";
                     break;
             }
+
+            return true;
         }
     }
 }

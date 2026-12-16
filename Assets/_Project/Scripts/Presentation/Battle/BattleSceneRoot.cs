@@ -22,6 +22,7 @@ namespace LastArk.Presentation.Battle
     {
         private const int MaxStepsPerFrame = 40;
         private const int LogLines = 6;
+        private const int WarmUpFrames = 10;
         private static readonly float[] Speeds = { 1f, 2f, 4f };
         private static readonly string[] SpeedLabels = { "속도 ×1", "속도 ×2", "속도 ×4" };
 
@@ -172,13 +173,19 @@ namespace LastArk.Presentation.Battle
             for (var i = 0; i < visuals.Count; i++)
             {
                 var visual = visuals[i];
-                visual.Tick(deltaTime, battle.RescueTimeLeft(visual.Unit), battleCamera, barLayer);
+                if (visual.Tick(deltaTime, battle.RescueTimeLeft(visual.Unit), battleCamera, barLayer))
+                {
+                    expectedAllocationThisFrame = true;
+                }
             }
 
             var canAfford = battle.CommandPoints >= context.Balance.RescueCommandCost;
             for (var i = 0; i < cards.Count; i++)
             {
-                cards[i].Refresh(battle.RescueTimeLeft(cards[i].Unit), canAfford);
+                if (cards[i].Refresh(battle.RescueTimeLeft(cards[i].Unit), canAfford))
+                {
+                    expectedAllocationThisFrame = true;
+                }
             }
 
             RefreshTopBar();
@@ -187,6 +194,13 @@ namespace LastArk.Presentation.Battle
         private void RecordAllocations(int count)
         {
             measuredFrames++;
+
+            // 전투 화면이 처음 그려지는 몇 프레임은 글자·그래픽 준비로 할당이 생기는 게 정상
+            if (measuredFrames <= WarmUpFrames)
+            {
+                expectedAllocationThisFrame = true;
+            }
+
             if (count == 0)
             {
                 return;
@@ -216,7 +230,7 @@ namespace LastArk.Presentation.Battle
             var verdict = framesWithUnexpectedAllocation == 0 ? "정상" : "확인 필요";
             Debug.Log($"[LastArk] 전투 화면 메모리 할당 측정: {verdict} — 측정 프레임 {measuredFrames}개, " +
                       $"예상 밖 할당 프레임 {framesWithUnexpectedAllocation}개 (총 {unexpectedAllocations}회, 한 프레임 최대 {maxUnexpectedInFrame}회), " +
-                      $"사건 기록·시간 글자로 인한 예상된 할당 프레임 {framesWithExpectedAllocation}개");
+                      $"상태 변화·사건 기록·시간 글자로 인한 예상된 할당 프레임 {framesWithExpectedAllocation}개");
         }
 
         private void OnApplicationQuit()
