@@ -26,14 +26,13 @@ namespace LastArk.EditorTools
                 return;
             }
 
-            var fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
-            if (fontAsset == null)
+            if (!System.IO.File.Exists(FontAssetPath))
             {
                 Debug.LogError("[LastArk] 한글 글꼴 에셋이 없습니다. 먼저 LastArk > Phase 2 화면 설정을 실행해 주세요.");
                 return;
             }
 
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BattleScenePath) == null)
+            if (!System.IO.File.Exists(BattleScenePath))
             {
                 Debug.LogError($"[LastArk] {BattleScenePath}이(가) 없습니다. 먼저 LastArk > 프로젝트 초기 설정을 실행해 주세요.");
                 return;
@@ -41,15 +40,31 @@ namespace LastArk.EditorTools
 
             var scene = EditorSceneManager.OpenScene(BattleScenePath, OpenSceneMode.Single);
 
+            // 글꼴은 Scene을 연 "뒤에" 불러온다: Scene을 열면 쓰이지 않는 에셋이 메모리에서 내려가
+            // 미리 불러 둔 글꼴이 사라진다 (MissingReferenceException의 원인이었음)
+            var fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            if (fontAsset == null)
+            {
+                Debug.LogError($"[LastArk] 글꼴 에셋을 불러오지 못했습니다: {FontAssetPath}");
+                return;
+            }
+
             var root = Object.FindAnyObjectByType<BattleSceneRoot>();
             if (root == null)
             {
                 root = new GameObject("BattleRoot").AddComponent<BattleSceneRoot>();
             }
 
+            var fontName = fontAsset.name;
             var serialized = new SerializedObject(root);
             serialized.FindProperty("font").objectReferenceValue = fontAsset;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            serialized.Update();
+            if (serialized.FindProperty("font").objectReferenceValue == null)
+            {
+                Debug.LogError("[LastArk] BattleRoot에 글꼴을 연결하지 못했습니다. 메뉴를 한 번 더 실행해 주세요.");
+                return;
+            }
 
             var createdCamera = false;
             if (Object.FindAnyObjectByType<Camera>() == null)
@@ -80,7 +95,7 @@ namespace LastArk.EditorTools
                 addedToBuild = true;
             }
 
-            Debug.Log($"[LastArk] Phase 3 전투 화면 설정 완료: Battle Scene에 BattleRoot 배치, 글꼴 연결 ({fontAsset.name})" +
+            Debug.Log($"[LastArk] Phase 3 전투 화면 설정 완료: Battle Scene에 BattleRoot 배치, 글꼴 연결 ({fontName})" +
                       (createdCamera ? ", 카메라 생성" : "") + (createdLight ? ", 조명 생성" : "") +
                       (addedToBuild ? ", Build Settings에 추가" : ""));
         }

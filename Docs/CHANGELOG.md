@@ -8,6 +8,7 @@
 - 메뉴 "LastArk > Phase 3 전투 화면 설정"
 - compile-check.ps1이 .NET Standard 2.1 참조 사용
 - 테스트 10개 추가 (총 102개)
+- 수정: "Phase 3 전투 화면 설정" 메뉴에서 MissingReferenceException(TMP_FontAsset) — Scene을 열 때 미리 불러 둔 글꼴이 메모리에서 내려가 BattleRoot에 글꼴이 비어 있었음. Scene을 연 뒤에 글꼴을 불러오도록 변경(Phase 2 화면 설정 메뉴도 같은 방식으로 보강)
 
 ## 2026-12-16 (Phase 3 2단계: 생존)
 - C7 확정: 영구 사망은 위험 단계의 최초 클리어 전 도전만

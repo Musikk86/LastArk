@@ -36,6 +36,14 @@ namespace LastArk.EditorTools
 
             var scene = EditorSceneManager.OpenScene(ArkScenePath, OpenSceneMode.Single);
 
+            // Scene을 열면 쓰이지 않는 에셋이 메모리에서 내려가므로 글꼴을 다시 불러온다
+            fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            if (fontAsset == null)
+            {
+                Debug.LogError($"[LastArk] 글꼴 에셋을 불러오지 못했습니다: {FontAssetPath}");
+                return;
+            }
+
             var removed = 0;
             foreach (var debugView in Object.FindObjectsByType<ArkDebugView>(FindObjectsInactive.Include))
             {
@@ -49,13 +57,14 @@ namespace LastArk.EditorTools
                 root = new GameObject("ArkUI").AddComponent<ArkUiRoot>();
             }
 
+            var fontName = fontAsset.name;
             var serialized = new SerializedObject(root);
             serialized.FindProperty("font").objectReferenceValue = fontAsset;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[LastArk] Phase 2 화면 설정 완료: Ark Scene에 ArkUI 배치, 글꼴 연결 ({fontAsset.name}), 임시 확인 화면 {removed}개 제거");
+            Debug.Log($"[LastArk] Phase 2 화면 설정 완료: Ark Scene에 ArkUI 배치, 글꼴 연결 ({fontName}), 임시 확인 화면 {removed}개 제거");
         }
 
         private static TMP_FontAsset EnsureFontAsset()
