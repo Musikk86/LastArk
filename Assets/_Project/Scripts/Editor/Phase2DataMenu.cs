@@ -191,6 +191,7 @@ namespace LastArk.EditorTools
                 case SummonRateTable _: return "Summon";
                 case SkillDef _: return "Skills";
                 case MonsterDef _: return "Monsters";
+                case StageDef _: return "Stages";
                 default: return "Misc";
             }
         }

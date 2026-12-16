@@ -1,10 +1,22 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-16
-**현재 단계**: **Phase 3 전투 + 생존 기본 — 2단계 완료(에디터 검증), 다음 3단계**
+**현재 단계**: **Phase 3 전투 + 생존 기본 — 3단계(출정·전투 화면) 코드 완료, 에디터 확인 대기**
 - 1단계: 전투 로직 (BattleSimulator·UnitBrain·DamageCalculator, 스킬 5·몬스터 3) ✅ (2026-12-16)
 - 2단계: 생존 (구조 타이머·구조 명령·중상/사망·후퇴·추모관) ✅ (2026-12-16)
-- 3단계: 파티 편성·전투 화면(구조·후퇴 버튼 포함)·결과 화면·추모관 화면 ← 다음
+- 3단계: 파티 편성·전투 화면(구조·후퇴 버튼 포함)·결과 화면·추모관 화면 ← 지금
+
+## Phase 3 3단계 (2026-12-16 코드 작성)
+- [x] StageDef + MVP 단계 2개 (1단계 안전, 2단계 위험), SaveData.clearedStageIds
+- [x] ExpeditionService (단계 목록·C7 위험 판단·파티 검사·전투 생성·결과 반영 1회), GameContext.Expedition / ActiveBattle
+- [x] 거점 메뉴 추가: 출정(단계 선택·영웅 선택·전열/후열·위험 경고), 추모관
+- [x] Battle Scene 화면: 캡슐 + HP바, 아래 영웅 카드와 구조 버튼(위험 전투만), 지휘 포인트·남은 시간·속도(×1/×2/×4)·후퇴(확인 창, 열려 있는 동안 일시정지), 사건 기록, 결과 화면, 끝나면 즉시 저장
+- [x] 전투 도중 게임 종료 = 후퇴 처리 후 저장
+- [x] 메뉴 LastArk > Phase 3 전투 화면 설정 (Battle Scene에 BattleRoot 배치·글꼴 연결)
+- [x] compile-check.ps1: 기본 참조를 프로젝트 설정과 같은 .NET Standard 2.1로 변경 (Unity와 같은 판정 — TextMeshPro SetText 모호성 오류를 잡아냄)
+- [x] 테스트 10개 추가(ExpeditionServiceTests) → 총 102개, compile-check 통과
+- [ ] 에디터 확인: MVP 데이터 생성 → 전투 화면 설정 → Test Runner 102/102 → Play로 1단계(안전)·2단계(위험) 출정
+- [ ] ROADMAP Phase 3 완료 조건 확인 (Profiler로 전투 중 GC 할당 확인 포함)
 
 ## Phase 3 2단계 (2026-12-16 코드 작성)
 - [x] C7 확정·문서화: 영구 사망은 위험 단계의 최초 클리어 전 도전만

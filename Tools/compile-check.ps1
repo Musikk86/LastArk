@@ -22,8 +22,16 @@ if (-not (Test-Path $newtonsoft)) {
     tar -xzf $tgz -C (Join-Path $work "newtonsoft")
 }
 
-$api = "$ed\MonoBleedingEdge\lib\mono\4.7.1-api"
-$baseRefs = @("$api\mscorlib.dll", "$api\System.dll", "$api\System.Core.dll", "$api\Facades\netstandard.dll")
+# 기본 라이브러리: 프로젝트 설정(Api Compatibility Level)이 .NET Standard 2.1이므로 Unity와 같은 참조를 쓴다.
+# (예전에는 .NET Framework 4.7.1 참조를 썼으나, Unity가 만든 패키지 dll이 netstandard 2.1을 요구해 CS1705가 났다)
+$ns21 = "$ed\NetStandard\ref\2.1.0\netstandard.dll"
+$shims = "$ed\NetStandard\compat\2.1.0\shims\netfx"
+if (Test-Path $ns21) {
+    $baseRefs = @($ns21, "$shims\mscorlib.dll", "$shims\System.dll", "$shims\System.Core.dll")
+} else {
+    $api = "$ed\MonoBleedingEdge\lib\mono\4.7.1-api"
+    $baseRefs = @("$api\mscorlib.dll", "$api\System.dll", "$api\System.Core.dll", "$api\Facades\netstandard.dll")
+}
 $unityEngine = Get-ChildItem "$ed\Managed\UnityEngine" -Filter "UnityEngine*.dll" | ForEach-Object FullName
 $unityEditor = Get-ChildItem "$ed\Managed\UnityEngine" -Filter "UnityEditor*.dll" | ForEach-Object FullName
 $nunit = Get-ChildItem "$ed\Resources\PackageManager\BuiltInPackages\com.unity.ext.nunit" -Recurse -Filter nunit.framework.dll | Select-Object -First 1 -ExpandProperty FullName

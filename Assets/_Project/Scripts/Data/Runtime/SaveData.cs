@@ -30,6 +30,9 @@ namespace LastArk.Data.Runtime
         /// <summary>추모관: 영구 사망한 영웅 기록.</summary>
         public List<MemorialEntry> memorial = new List<MemorialEntry>();
 
+        /// <summary>한 번이라도 클리어한 단계 (StageDef id). C7: 여기 있는 위험 단계는 영구 사망 없음.</summary>
+        public List<string> clearedStageIds = new List<string>();
+
         public static SaveData CreateNew(long nowUtc)
         {
             var data = new SaveData();

@@ -128,6 +128,12 @@ Assets/ThirdParty/               외부·무료 에셋 (출처·라이선스 기
 **Phase 3 1단계 구현 (`Systems/Combat`)**: `BattleSimulator`(틱 진행·승패) → 매 틱 각 유닛이 `UnitBrain.Think`로 행동 선택(스킬 → 공격 대상 → 공격/이동) → `DamageCalculator`로 판정. 유닛은 `BattleUnit`(영웅·몬스터 공용, `BattleUnitFactory`로 생성). 일어난 일은 `StepEvents`(`BattleEvent` 구조체)로 화면에 전달. 아군·적을 번갈아 행동시킨다. 전투 불능 영웅은 `Downed` 상태로 남고 구조·사망은 2단계.
 
 **Phase 3 2단계 구현 (생존)**: `BattleSimulator`에 지휘 포인트·`TryRescue`(구조 명령)·`Retreat`(후퇴)·구조 타이머 추가. 전투 규칙은 `BattleRules.Lethal`(위험 전투 여부, `SurvivalRules.IsLethal`로 결정). 유닛 상태: Active → Downed → Rescued(구조) / Dead(시간 초과). 전투가 끝나면 `Systems/Survival/SurvivalService.Apply`가 `SurvivalRules.DecideFate`로 영웅별 결과(무사·경상·중상·사망)를 정해 `HeroData.injury`와 `SaveData.memorial`(추모관)에 반영하고 `SurvivalReport`를 돌려준다.
+
+**Phase 3 3단계 구현 (출정·전투 화면)**:
+- `Systems/Expedition/ExpeditionService`: 단계 목록, `IsLethal`(C7), `CheckParty`, `Start` → `BattleSession`(단계 + BattleSimulator), `Finish` → `ExpeditionResult`(최초 클리어 기록 + SurvivalService.Apply). 한 세션은 한 번만 반영.
+- 장면 전환: 거점 `ExpeditionView`가 `GameContext.ActiveBattle`에 세션을 넣고 Battle Scene을 연다 → `Presentation/Battle/BattleSceneRoot`가 꺼내 진행 → 끝나면 Finish + **즉시 저장** → 결과 화면 → 거점(`ArkUiRoot.NextTab`으로 출정 탭).
+- 전투 화면: `BattleUnitVisual`(캡슐·HP바·구조 시간), `BattleHeroCard`(아래 카드·구조 버튼), `BattleResultPanel`. 매 프레임 할당을 피하려고 값이 바뀔 때만 글자를 고치고, 숫자는 `TMP_Text.SetText(형식, float)`를 쓴다.
+- 전투 도중 게임 종료(OnApplicationQuit) = 후퇴로 처리하고 저장 (위험 단계에서 종료로 사망 회피 방지). 모바일의 백그라운드 전환 처리는 Android 단계에서.
 - `BattleSimulator`가 고정 간격(예: 0.1초)으로 논리 틱을 진행 → `BattleView`는 결과를 보간해 표시.
 - 장점: 화면 없이 테스트 가능, 같은 로직으로 **오프라인 반복 사냥 결과 계산**과 **추후 비동기 PvP 서버 검증**에 재사용.
 - 처음에는 Unity 물리/NavMesh 없이 2D 평면 좌표 이동으로 단순하게 구현.

@@ -13,6 +13,7 @@
 | memorial | List&lt;MemorialEntry&gt; | 사망 영웅 (HeroData 스냅샷 포함) |
 | hallOfFame | List&lt;HallOfFameEntry&gt; | 은퇴 영웅 (HeroData 스냅샷 포함) |
 | memorial | List&lt;MemorialEntry&gt; | 추모관: 영구 사망 영웅 (Phase 3 2단계) |
+| clearedStageIds | List&lt;string&gt; | 한 번이라도 클리어한 단계 id. C7: 여기 있는 위험 단계는 영구 사망 없음 (Phase 3 3단계) |
 | parties | List&lt;PartyData&gt; | |
 | inventory | InventoryData | |
 | baseData | BaseData | |
@@ -89,6 +90,7 @@
 | OriginDef 출신 | Origins | `birthStar`, `statWeights`(7종 비중), `startingJobId`, `preferredJobIds` |
 | JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위), 전투: `attackRange`, `damageType`(Physical/Magic), `skillId` |
 | SkillDef 스킬 | Skills | `effect`(Damage/Heal/Taunt), `target`(CurrentEnemy/EnemyLowestHp/AllyLowestHpRatio/Self), `damageType`, `cooldown`, `range`, `power`, `areaRadius`, `duration` |
+| StageDef 단계 | Stages | `stageNumber`, `dangerous`(위험 단계: 최초 클리어 전 영구 사망), `partySize`, `monsterIds`(같은 id 여러 번 = 여러 마리). 보상·해금은 Phase 4 |
 | MonsterDef 몬스터 | Monsters | `role`, `isBoss`, `maxHp`, `attack`, `damageType`, `physicalDefense`, `magicDefense`, `attackInterval`, `attackRange`, `moveSpeed`, `accuracy`, `evasion`, `critChance`, `skillId` |
 | PersonalityDef 성격 | Personalities | `weight`, `exclusiveWithIds`(함께 가질 수 없는 성격) |
 | TalentDef 재능 | Talents | `isPositive`, `weight` (효과는 Phase 5) |

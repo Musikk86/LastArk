@@ -23,7 +23,21 @@ namespace LastArk.Data.Definitions
             all.AddRange(CreateSummonRateTables());
             all.AddRange(CreateSkills());
             all.AddRange(CreateMonsters());
+            all.AddRange(CreateStages());
             return all;
+        }
+
+        public static List<StageDef> CreateStages()
+        {
+            // Phase 3 확인용 2단계: 1단계는 안전(사망 없음), 2단계는 위험(최초 클리어 전 영구 사망). 정식 10단계는 Phase 4
+            var outskirts = Stage("stage_01", "잿빛 들판 외곽", "안개가 옅은 방주 근처. 위험하지 않은 정찰 임무.");
+            outskirts.EditorSetup(1, false, 5, "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf", "mon_ash_archer");
+
+            var depths = Stage("stage_02", "잿빛 들판 심부", "짙은 안개 속. 쓰러진 동료를 구하지 못하면 돌아오지 못한다.");
+            depths.EditorSetup(2, true, 5, "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf",
+                "mon_ash_archer");
+
+            return new List<StageDef> { outskirts, depths };
         }
 
         public static List<JobDef> CreateJobs()
@@ -208,6 +222,14 @@ namespace LastArk.Data.Definitions
             monster.name = id;
             monster.EditorSetBasics(id, displayName, description);
             return monster;
+        }
+
+        private static StageDef Stage(string id, string displayName, string description)
+        {
+            var stage = ScriptableObject.CreateInstance<StageDef>();
+            stage.name = id;
+            stage.EditorSetBasics(id, displayName, description);
+            return stage;
         }
 
         private static OriginDef Origin(string id, string displayName, string description, int star,

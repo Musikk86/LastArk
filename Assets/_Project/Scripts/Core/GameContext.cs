@@ -1,5 +1,6 @@
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
+using LastArk.Systems.Expedition;
 using LastArk.Systems.Heroes;
 using LastArk.Systems.Save;
 using LastArk.Systems.Summon;
@@ -38,6 +39,15 @@ namespace LastArk.Core
         /// <summary>전투 후 부상·영구 사망 처리 (LoadGame 이후 사용 가능).</summary>
         public SurvivalService Survival { get; private set; }
 
+        /// <summary>출정: 단계·파티 편성·전투 생성·결과 반영 (LoadGame 이후 사용 가능).</summary>
+        public ExpeditionService Expedition { get; private set; }
+
+        /// <summary>
+        /// 진행 중인 출정. 거점 화면이 만들어 넣고 전투 화면(Battle Scene)이 꺼내 쓴다.
+        /// 결과를 반영하고 거점으로 돌아갈 때 비운다.
+        /// </summary>
+        public BattleSession ActiveBattle { get; set; }
+
         private GameContext(GameDatabase database, BalanceConfig balance, IRandom random, IClock clock,
             SaveService saveService)
         {
@@ -68,6 +78,8 @@ namespace LastArk.Core
             Summon = new SummonService(Database, Balance, Random, Clock, Save);
             Retirement = new RetirementService(Balance, Clock, Save);
             Survival = new SurvivalService(Balance, Clock, Save);
+            Expedition = new ExpeditionService(Database, Balance, Random, Save, Survival);
+            ActiveBattle = null;
             Debug.Log($"[LastArk] 불러오기 결과: {LastLoadResult} (영웅 {Save.heroes.Count}명)");
         }
 

@@ -21,8 +21,13 @@ namespace LastArk.Presentation.UI
         {
             Summon,
             Heroes,
-            HallOfFame
+            Expedition,
+            HallOfFame,
+            Memorial
         }
+
+        /// <summary>전투에서 돌아왔을 때 처음 보여줄 탭 (전투 화면이 정한다). 한 번 쓰면 비운다.</summary>
+        public static Tab? NextTab;
 
         private const float TopBarHeight = 100f;
         private const float NavWidth = 280f;
@@ -37,6 +42,8 @@ namespace LastArk.Presentation.UI
         private SummonView summonView;
         private HeroListView heroListView;
         private HallOfFameView hallOfFameView;
+        private ExpeditionView expeditionView;
+        private MemorialView memorialView;
         private HeroDetailView detailView;
         private ConfirmDialog confirmDialog;
         private Tab currentTab;
@@ -73,7 +80,9 @@ namespace LastArk.Presentation.UI
 
             context.Summon.HeroesSummoned += OnHeroesSummoned;
             context.Retirement.HeroRetired += OnHeroRetired;
-            ShowTab(context.Save.heroes.Count == 0 ? Tab.Summon : Tab.Heroes);
+            var firstTab = NextTab ?? (context.Save.heroes.Count == 0 ? Tab.Summon : Tab.Heroes);
+            NextTab = null;
+            ShowTab(firstTab);
         }
 
         private void OnDestroy()
@@ -96,6 +105,8 @@ namespace LastArk.Presentation.UI
             summonView.gameObject.SetActive(tab == Tab.Summon);
             heroListView.gameObject.SetActive(tab == Tab.Heroes);
             hallOfFameView.gameObject.SetActive(tab == Tab.HallOfFame);
+            expeditionView.gameObject.SetActive(tab == Tab.Expedition);
+            memorialView.gameObject.SetActive(tab == Tab.Memorial);
             foreach (var pair in navButtons)
             {
                 UiFactory.SetButtonColor(pair.Value, pair.Key == tab ? UiTheme.ButtonSelected : UiTheme.Button);
@@ -133,6 +144,12 @@ namespace LastArk.Presentation.UI
                     break;
                 case Tab.HallOfFame:
                     hallOfFameView.Refresh();
+                    break;
+                case Tab.Expedition:
+                    expeditionView.Refresh();
+                    break;
+                case Tab.Memorial:
+                    memorialView.Refresh();
                     break;
             }
         }
@@ -179,6 +196,10 @@ namespace LastArk.Presentation.UI
             heroListView.Build(this);
             hallOfFameView = CreateView<HallOfFameView>("HallOfFameView", content);
             hallOfFameView.Build(this);
+            expeditionView = CreateView<ExpeditionView>("ExpeditionView", content);
+            expeditionView.Build(this);
+            memorialView = CreateView<MemorialView>("MemorialView", content);
+            memorialView.Build(this);
             detailView = CreateView<HeroDetailView>("HeroDetailView", content);
             detailView.Build(this);
 
@@ -194,7 +215,9 @@ namespace LastArk.Presentation.UI
             var y = 30f;
             AddNavButton(nav, Tab.Summon, "소환의 전당", ref y);
             AddNavButton(nav, Tab.Heroes, "영웅", ref y);
+            AddNavButton(nav, Tab.Expedition, "출정", ref y);
             AddNavButton(nav, Tab.HallOfFame, "명예의 전당", ref y);
+            AddNavButton(nav, Tab.Memorial, "추모관", ref y);
 
             // 개발용 버튼: 에디터와 개발 빌드에서만 보인다
             if (!Application.isEditor && !Debug.isDebugBuild)
@@ -244,7 +267,8 @@ namespace LastArk.Presentation.UI
             return rect.gameObject.AddComponent<T>();
         }
 
-        private static void EnsureEventSystem()
+        /// <summary>클릭을 받기 위한 EventSystem이 없으면 만든다 (전투 화면도 사용).</summary>
+        public static void EnsureEventSystem()
         {
             if (FindAnyObjectByType<EventSystem>() != null)
             {
