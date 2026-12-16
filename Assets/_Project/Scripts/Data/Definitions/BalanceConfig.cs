@@ -169,6 +169,27 @@ namespace LastArk.Data.Definitions
         public float HeavyInjuryHours => heavyInjuryHours;
         public float LightInjuryHours => lightInjuryHours;
 
+        [Header("성장 (Phase 4 1단계: 경험치·레벨업)")]
+        [Tooltip("현재 등급별 최대 레벨 (1성부터 순서대로)")]
+        [SerializeField] private int[] maxLevelByStar = { 10, 20, 30, 40, 50, 70, 100 };
+
+        [Tooltip("레벨 n → n+1 필요 경험치 = 기본 × n^지수 (반올림)")]
+        [SerializeField] private float expCurveBase = 50f;
+        [SerializeField] private float expCurveExponent = 1.6f;
+
+        [Tooltip("승리하지 못했을 때(전멸·시간 초과·후퇴) 살아남은 영웅이 받는 경험치 비율")]
+        [Range(0f, 1f)] [SerializeField] private float nonVictoryExpRatio = 0.25f;
+
+        [Header("보상 (Phase 4 1단계)")]
+        [Tooltip("이미 클리어한 단계를 다시 이겼을 때 소환석 1개가 나올 확률")]
+        [Range(0f, 1f)] [SerializeField] private float repeatClearSummonStoneChance = 0.1f;
+
+        public int[] MaxLevelByStar => maxLevelByStar;
+        public float ExpCurveBase => expCurveBase;
+        public float ExpCurveExponent => expCurveExponent;
+        public float NonVictoryExpRatio => nonVictoryExpRatio;
+        public float RepeatClearSummonStoneChance => repeatClearSummonStoneChance;
+
         [Header("피해 공식 (Phase 3)")]
         [Tooltip("명중률 = 기본 + (명중 − 회피) × 계수, 최소~최대로 제한")]
         [SerializeField] private float hitChanceBase = 0.9f;

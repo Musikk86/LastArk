@@ -86,9 +86,17 @@ namespace LastArk.Presentation.UI
         {
             var expedition = root.Context.Expedition;
             var stages = expedition.GetStages();
-            if (selectedStage == null || !stages.Contains(selectedStage))
+            if (selectedStage == null || !stages.Contains(selectedStage) || !expedition.IsUnlocked(selectedStage))
             {
-                selectedStage = stages.Count > 0 ? stages[0] : null;
+                // 처음 열면 도전할 수 있는 가장 높은 단계를 고른다
+                selectedStage = null;
+                foreach (var stage in stages)
+                {
+                    if (expedition.IsUnlocked(stage))
+                    {
+                        selectedStage = stage;
+                    }
+                }
             }
 
             // 부상·사망·은퇴로 더 이상 나갈 수 없는 영웅은 편성에서 뺀다
@@ -127,6 +135,7 @@ namespace LastArk.Presentation.UI
                 var target = stage;
                 var button = root.Ui.Button("Stage_" + stage.Id, stageList, label, UiTheme.FontBody,
                     () => SelectStage(target), color, TextAlignmentOptions.MidlineLeft);
+                button.interactable = root.Context.Expedition.IsUnlocked(stage);
                 UiFactory.SetHeight(button, 110f);
             }
         }
@@ -135,6 +144,12 @@ namespace LastArk.Presentation.UI
         {
             var expedition = root.Context.Expedition;
             var cleared = expedition.IsCleared(stage);
+            if (!expedition.IsUnlocked(stage))
+            {
+                var previous = expedition.PreviousStage(stage);
+                return Colored($"잠김 · {(previous != null ? previous.StageNumber : 0)}단계를 클리어하면 열립니다", UiTheme.TextDim);
+            }
+
             string danger;
             if (expedition.IsLethal(stage))
             {
@@ -186,6 +201,19 @@ namespace LastArk.Presentation.UI
             foreach (var id in order)
             {
                 text.AppendLine($"  {HeroFormat.NameOf<MonsterDef>(context.Database, id)} ×{counts[id]}");
+            }
+
+            text.AppendLine();
+            text.AppendLine(Colored("보상 (승리 시)", UiTheme.Accent));
+            text.AppendLine($"  경험치 영웅당 {selectedStage.ExpReward}   골드 {selectedStage.GoldReward}");
+            if (context.Expedition.IsCleared(selectedStage))
+            {
+                text.AppendLine(Colored(
+                    $"  반복 클리어: {context.Balance.RepeatClearSummonStoneChance * 100f:0}% 확률로 소환석 1개", UiTheme.TextDim));
+            }
+            else
+            {
+                text.AppendLine($"  최초 클리어: 골드 +{selectedStage.FirstClearGold}, 소환석 {selectedStage.FirstClearSummonStones}개");
             }
 
             text.AppendLine();
@@ -277,7 +305,8 @@ namespace LastArk.Presentation.UI
             }
 
             summary.text = $"출전 <b>{party.Count} / {max}</b>명    전열 {front} · 후열 {party.Count - front}";
-            startButton.interactable = selectedStage != null && party.Count > 0;
+            startButton.interactable = selectedStage != null && party.Count > 0 &&
+                                       root.Context.Expedition.IsUnlocked(selectedStage);
         }
 
         private void SelectStage(StageDef stage)
@@ -363,6 +392,7 @@ namespace LastArk.Presentation.UI
                 case PartyStatus.Empty: return "출전할 영웅을 골라 주세요.";
                 case PartyStatus.TooMany: return "출전 인원이 너무 많습니다.";
                 case PartyStatus.HeroUnavailable: return "부상 중인 영웅은 출전할 수 없습니다.";
+                case PartyStatus.StageLocked: return "아직 열리지 않은 단계입니다. 앞 단계를 먼저 클리어하세요.";
                 case PartyStatus.StageInvalid: return "단계 데이터에 문제가 있습니다. MVP 데이터 생성을 다시 실행해 주세요.";
                 default: return "편성을 확인해 주세요.";
             }

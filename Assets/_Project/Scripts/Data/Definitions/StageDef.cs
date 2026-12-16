@@ -5,7 +5,8 @@ namespace LastArk.Data.Definitions
 {
     /// <summary>
     /// 던전 단계 하나. 출전 인원, 위험 여부, 등장 몬스터를 정한다.
-    /// 위험 단계(dangerous)는 최초 클리어 전까지 영구 사망이 있다 (C7). 보상·해금 조건은 Phase 4.
+    /// 위험 단계(dangerous)는 최초 클리어 전까지 영구 사망이 있다 (C7).
+    /// 해금: 1번 단계는 처음부터, 그 뒤는 바로 앞 번호 단계를 클리어하면 열린다 (ExpeditionService.IsUnlocked).
     /// </summary>
     [CreateAssetMenu(fileName = "Stage", menuName = "LastArk/Definitions/Stage (단계)")]
     public sealed class StageDef : DefinitionBase
@@ -22,10 +23,27 @@ namespace LastArk.Data.Definitions
         [Tooltip("등장 몬스터 (MonsterDef id). 같은 id를 여러 번 넣으면 여러 마리")]
         [SerializeField] private List<string> monsterIds = new List<string>();
 
+        [Header("보상 (Phase 4) — 지급 규칙은 ExpeditionRewards")]
+        [Tooltip("승리할 때마다 출전 영웅 한 명당 경험치 (전사자 제외)")]
+        [Min(0)] [SerializeField] private int expReward = 50;
+
+        [Tooltip("승리할 때마다 받는 골드")]
+        [Min(0)] [SerializeField] private int goldReward = 20;
+
+        [Tooltip("최초 클리어 추가 골드")]
+        [Min(0)] [SerializeField] private int firstClearGold = 50;
+
+        [Tooltip("최초 클리어 소환석 (일반 2~3, 보스 5)")]
+        [Min(0)] [SerializeField] private int firstClearSummonStones = 2;
+
         public int StageNumber => stageNumber;
         public bool Dangerous => dangerous;
         public int PartySize => partySize;
         public IReadOnlyList<string> MonsterIds => monsterIds;
+        public int ExpReward => expReward;
+        public int GoldReward => goldReward;
+        public int FirstClearGold => firstClearGold;
+        public int FirstClearSummonStones => firstClearSummonStones;
 
 #if UNITY_EDITOR
         public void EditorSetup(int number, bool isDangerous, int size, params string[] monsters)
@@ -34,6 +52,14 @@ namespace LastArk.Data.Definitions
             dangerous = isDangerous;
             partySize = size;
             monsterIds = new List<string>(monsters);
+        }
+
+        public void EditorSetRewards(int exp, int gold, int firstGold, int firstStones)
+        {
+            expReward = exp;
+            goldReward = gold;
+            firstClearGold = firstGold;
+            firstClearSummonStones = firstStones;
         }
 #endif
     }

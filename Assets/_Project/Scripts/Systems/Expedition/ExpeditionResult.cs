@@ -13,5 +13,11 @@ namespace LastArk.Systems.Expedition
 
         /// <summary>영웅별 무사·부상·사망.</summary>
         public SurvivalReport Survival;
+
+        /// <summary>골드·소환석·경험치.</summary>
+        public RewardReport Rewards;
+
+        /// <summary>이번 클리어로 새로 열린 다음 단계 (없으면 null).</summary>
+        public StageDef UnlockedStage;
     }
 }

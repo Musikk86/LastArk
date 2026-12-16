@@ -75,10 +75,25 @@ namespace LastArk.Presentation.Battle
                                 (result.Stage.Dangerous ? " 이제 이 단계에서는 영웅이 죽지 않습니다." : ""));
             }
 
+            if (result.UnlockedStage != null)
+            {
+                text.AppendLine($"<color=#{Hex(UiTheme.Accent)}>{result.UnlockedStage.StageNumber}단계 " +
+                                $"「{result.UnlockedStage.DisplayName}」가 열렸습니다.</color>");
+            }
+
+            var rewards = result.Rewards;
+            if (rewards != null && (rewards.Gold > 0 || rewards.SummonStones > 0))
+            {
+                var stones = rewards.SummonStones > 0
+                    ? $"    소환석 <b>+{rewards.SummonStones}</b>" + (rewards.LuckySummonStone ? " (행운!)" : "")
+                    : "";
+                text.AppendLine($"보상  골드 <b>+{rewards.Gold}</b>{stones}");
+            }
+
             text.AppendLine();
             foreach (var entry in survival.Fates)
             {
-                text.AppendLine($"<b>{entry.Name}</b><pos=40%>{FateLabel(entry, nowUtc)}");
+                text.AppendLine($"<b>{entry.Name}</b><pos=32%>{FateLabel(entry, nowUtc)}<pos=66%>{ExpLabel(rewards, entry.HeroId)}");
             }
 
             if (survival.Count(HeroFate.Died) > 0)
@@ -105,6 +120,28 @@ namespace LastArk.Presentation.Battle
                 default:
                     return $"<color=#{Hex(UiTheme.Danger)}><b>전사</b></color>";
             }
+        }
+
+        private static string ExpLabel(RewardReport rewards, string heroId)
+        {
+            var gain = rewards?.Heroes.Find(g => g.HeroId == heroId);
+            if (gain == null)
+            {
+                return "";
+            }
+
+            if (gain.LeveledUp)
+            {
+                return $"<color=#{Hex(UiTheme.Accent)}><b>Lv {gain.LevelBefore} → {gain.LevelAfter}</b></color>" +
+                       (gain.AtMaxLevel ? " (최대)" : "");
+            }
+
+            if (gain.AtMaxLevel)
+            {
+                return $"<color=#{Hex(UiTheme.TextDim)}>Lv {gain.LevelAfter} 최대 레벨</color>";
+            }
+
+            return gain.Exp > 0 ? $"경험치 +{gain.Exp}" : "";
         }
 
         private static string Hex(Color color)

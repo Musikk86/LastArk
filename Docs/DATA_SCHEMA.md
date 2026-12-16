@@ -90,7 +90,7 @@
 | OriginDef 출신 | Origins | `birthStar`, `statWeights`(7종 비중), `startingJobId`, `preferredJobIds` |
 | JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위), 전투: `attackRange`, `damageType`(Physical/Magic), `skillId` |
 | SkillDef 스킬 | Skills | `effect`(Damage/Heal/Taunt), `target`(CurrentEnemy/EnemyLowestHp/AllyLowestHpRatio/Self), `damageType`, `cooldown`, `range`, `power`, `areaRadius`, `duration` |
-| StageDef 단계 | Stages | `stageNumber`, `dangerous`(위험 단계: 최초 클리어 전 영구 사망), `partySize`, `monsterIds`(같은 id 여러 번 = 여러 마리). 보상·해금은 Phase 4 |
+| StageDef 단계 | Stages | `stageNumber`, `dangerous`(위험 단계: 최초 클리어 전 영구 사망), `partySize`, `monsterIds`(같은 id 여러 번 = 여러 마리), `expReward`(승리 시 영웅당), `goldReward`(승리 시), `firstClearGold`, `firstClearSummonStones`. 해금 = 앞 번호 단계 클리어(저장 필드 없음, clearedStageIds로 판단) |
 | MonsterDef 몬스터 | Monsters | `role`, `isBoss`, `maxHp`, `attack`, `damageType`, `physicalDefense`, `magicDefense`, `attackInterval`, `attackRange`, `moveSpeed`, `accuracy`, `evasion`, `critChance`, `skillId` |
 | PersonalityDef 성격 | Personalities | `weight`, `exclusiveWithIds`(함께 가질 수 없는 성격) |
 | TalentDef 재능 | Talents | `isPositive`, `weight` (효과는 Phase 5) |

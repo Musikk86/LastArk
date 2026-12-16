@@ -68,6 +68,17 @@ namespace LastArk.EditorTools
                 return true;
             }
 
+            // 단계는 Phase 4 동안 코드(MvpDataSet)가 기준: 내용이 다르면 코드 값으로 덮어쓴다 (위험 여부·몬스터·보상)
+            if (existing is StageDef && defaults is StageDef &&
+                EditorJsonUtility.ToJson(existing) != EditorJsonUtility.ToJson(defaults))
+            {
+                var assetName = existing.name;
+                EditorUtility.CopySerialized(defaults, existing);
+                existing.name = assetName;
+                EditorUtility.SetDirty(existing);
+                return true;
+            }
+
             return false;
         }
 

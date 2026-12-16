@@ -29,13 +29,16 @@ namespace LastArk.Data.Definitions
 
         public static List<StageDef> CreateStages()
         {
-            // Phase 3 확인용 2단계: 1단계는 안전(사망 없음), 2단계는 위험(최초 클리어 전 영구 사망). 정식 10단계는 Phase 4
-            var outskirts = Stage("stage_01", "잿빛 들판 외곽", "안개가 옅은 방주 근처. 위험하지 않은 정찰 임무.");
-            outskirts.EditorSetup(1, false, 5, "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf", "mon_ash_archer");
+            // 2026-12-16 결정: 1~10단계 모두 위험 단계 (최초 클리어 전 영구 사망). 3~10단계는 Phase 4 2단계에서 추가
+            // 보상: 경험치(영웅당)·골드는 승리마다, 최초 클리어 골드·소환석은 한 번만 (Docs/BALANCE.md)
+            var outskirts = Stage("stage_01", "잿빛 들판 외곽", "안개가 옅은 방주 근처. 첫 정찰이지만 방심하면 돌아오지 못한다.");
+            outskirts.EditorSetup(1, true, 5, "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf", "mon_ash_archer");
+            outskirts.EditorSetRewards(60, 20, 50, 2);
 
             var depths = Stage("stage_02", "잿빛 들판 심부", "짙은 안개 속. 쓰러진 동료를 구하지 못하면 돌아오지 못한다.");
             depths.EditorSetup(2, true, 5, "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf",
                 "mon_ash_archer");
+            depths.EditorSetRewards(90, 30, 60, 2);
 
             return new List<StageDef> { outskirts, depths };
         }

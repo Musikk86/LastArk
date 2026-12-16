@@ -89,7 +89,10 @@ namespace LastArk.Presentation.UI
             info.AppendLine($"직업  {HeroFormat.NameOf<JobDef>(db, hero.jobId)}");
             info.AppendLine($"이전 직업  {HeroFormat.NameOf<OriginDef>(db, hero.originId)}");
             info.AppendLine($"태생  {HeroFormat.ColoredStars(hero.birthStar)}");
-            info.AppendLine($"레벨  {hero.level}");
+            var maxLevel = HeroLeveling.MaxLevel(hero, balance);
+            info.AppendLine(HeroLeveling.IsMaxLevel(hero, balance)
+                ? $"레벨  {hero.level} / {maxLevel}  <color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Accent)}>(최대)</color>"
+                : $"레벨  {hero.level} / {maxLevel}  <size=22>경험치 {hero.exp} / {HeroLeveling.ExpToNext(hero.level, balance)}</size>");
             info.AppendLine();
             AppendTitle(info, "잠재력");
             if (PotentialRules.IsRevealed(hero, balance))

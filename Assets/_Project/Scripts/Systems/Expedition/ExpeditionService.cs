@@ -4,6 +4,7 @@ using LastArk.Core;
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
 using LastArk.Systems.Combat;
+using LastArk.Systems.Heroes;
 using LastArk.Systems.Survival;
 
 namespace LastArk.Systems.Expedition
@@ -52,6 +53,43 @@ namespace LastArk.Systems.Expedition
             return SurvivalRules.IsLethal(stage.Dangerous, IsCleared(stage));
         }
 
+        /// <summary>도전할 수 있는가: 가장 앞 번호 단계는 처음부터, 그 뒤는 바로 앞 번호 단계를 클리어해야 열린다.</summary>
+        public bool IsUnlocked(StageDef stage)
+        {
+            var previous = PreviousStage(stage);
+            return previous == null || IsCleared(previous);
+        }
+
+        /// <summary>번호가 바로 앞인 단계 (없으면 null).</summary>
+        public StageDef PreviousStage(StageDef stage)
+        {
+            StageDef best = null;
+            foreach (var other in database.GetAll<StageDef>())
+            {
+                if (other.StageNumber < stage.StageNumber && (best == null || other.StageNumber > best.StageNumber))
+                {
+                    best = other;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>번호가 바로 다음인 단계 (없으면 null).</summary>
+        public StageDef NextStage(StageDef stage)
+        {
+            StageDef best = null;
+            foreach (var other in database.GetAll<StageDef>())
+            {
+                if (other.StageNumber > stage.StageNumber && (best == null || other.StageNumber < best.StageNumber))
+                {
+                    best = other;
+                }
+            }
+
+            return best;
+        }
+
         public bool CanDeploy(HeroData hero)
         {
             return survival.CanDeploy(hero);
@@ -69,6 +107,11 @@ namespace LastArk.Systems.Expedition
             if (stage == null || stage.MonsterIds.Count == 0)
             {
                 return PartyStatus.StageInvalid;
+            }
+
+            if (!IsUnlocked(stage))
+            {
+                return PartyStatus.StageLocked;
             }
 
             if (party == null || party.Count == 0)
@@ -162,9 +205,79 @@ namespace LastArk.Systems.Expedition
 
             // 영구 사망 여부는 출발할 때 정해진 규칙(battle.Rules)을 따른다 — 이번 승리로 클리어돼도 이번 전투의 사망은 그대로
             result.Survival = survival.Apply(battle, session.Stage.Id);
+
+            // 보상은 생존 처리 뒤: 전사한 영웅은 이미 목록에서 빠져 경험치를 받지 않는다
+            result.Rewards = GiveRewards(session, result.FirstClear);
+            if (result.FirstClear)
+            {
+                result.UnlockedStage = NextStage(session.Stage);
+            }
+
             session.Result = result;
             ExpeditionFinished?.Invoke(result);
             return result;
+        }
+
+        /// <summary>
+        /// 보상 규칙 (Docs/BALANCE.md "보상"):
+        /// 승리 = 골드 + 영웅당 경험치, 최초 클리어면 추가 골드·소환석, 반복 클리어면 확률로 소환석 1개.
+        /// 전멸·시간 초과 = 살아남은 영웅에게 경험치 일부만. 후퇴 = 보상 없음 (무료 후퇴를 경험치 벌이에 쓰지 못하게).
+        /// 나중에 지급 방식을 바꿀 때는 이 함수만 고치면 된다.
+        /// </summary>
+        private RewardReport GiveRewards(BattleSession session, bool firstClear)
+        {
+            var stage = session.Stage;
+            var outcome = session.Battle.Outcome;
+            var report = new RewardReport();
+
+            long exp = 0;
+            if (outcome == BattleOutcome.Victory)
+            {
+                exp = stage.ExpReward;
+                report.Gold = stage.GoldReward + (firstClear ? stage.FirstClearGold : 0);
+                if (firstClear)
+                {
+                    report.SummonStones = stage.FirstClearSummonStones;
+                }
+                else if (random.Value01() < balance.RepeatClearSummonStoneChance)
+                {
+                    report.SummonStones = 1;
+                    report.LuckySummonStone = true;
+                }
+            }
+            else if (outcome == BattleOutcome.Defeat || outcome == BattleOutcome.Timeout)
+            {
+                exp = (long)Math.Round(stage.ExpReward * balance.NonVictoryExpRatio);
+            }
+
+            save.player.AddResource(ResourceIds.Gold, report.Gold);
+            save.player.AddResource(ResourceIds.SummonStone, report.SummonStones);
+
+            foreach (var unit in session.Battle.Allies)
+            {
+                var hero = save.heroes.Find(h => h.id == unit.SourceId);
+                if (hero == null)
+                {
+                    continue; // 전사
+                }
+
+                var gain = new HeroExpGain
+                {
+                    HeroId = hero.id, Name = hero.name, LevelBefore = hero.level,
+                    AtMaxLevel = HeroLeveling.IsMaxLevel(hero, balance)
+                };
+                if (!gain.AtMaxLevel)
+                {
+                    gain.Exp = exp;
+                    HeroLeveling.AddExp(hero, exp, balance);
+                }
+
+                gain.LevelAfter = hero.level;
+                gain.AtMaxLevel = HeroLeveling.IsMaxLevel(hero, balance);
+                report.Heroes.Add(gain);
+            }
+
+            return report;
         }
     }
 }
