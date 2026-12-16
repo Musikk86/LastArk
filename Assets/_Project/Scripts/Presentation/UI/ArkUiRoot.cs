@@ -228,9 +228,21 @@ namespace LastArk.Presentation.UI
             var label = ui.Text("DevLabel", nav, "개발용", UiTheme.FontSmall, UiTheme.TextDim);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0f, 0f);
             label.rectTransform.pivot = new Vector2(0f, 0f);
-            label.rectTransform.anchoredPosition = new Vector2(24f, 170f);
+            label.rectTransform.anchoredPosition = new Vector2(24f, 240f);
             label.rectTransform.sizeDelta = new Vector2(NavWidth - 48f, 40f);
 
+            // 영구 사망 확인용: 클리어한 위험 단계를 다시 "최초 클리어 전"으로 되돌린다
+            AddDevButton(nav, "클리어 기록 초기화", 170f, () =>
+                Confirm("<b>클리어 기록 초기화 (개발용)</b>\n\n모든 단계가 다시 \"최초 클리어 전\"이 됩니다.\n" +
+                        "위험 단계에서 다시 <b>영구 사망</b>이 일어납니다.\n(영웅·자원·추모관은 그대로)",
+                    "초기화", () =>
+                    {
+                        var count = context.Save.clearedStageIds.Count;
+                        context.Save.clearedStageIds.Clear();
+                        context.SaveGame();
+                        ShowMessage($"클리어 기록 {count}개를 지웠습니다. (개발용)");
+                        RefreshAll();
+                    }));
             AddDevButton(nav, "소환석 +10", 100f, () =>
             {
                 context.Save.player.AddResource(ResourceIds.SummonStone, 10);
