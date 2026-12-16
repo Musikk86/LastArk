@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -38,6 +38,7 @@ namespace LastArk.Data.Definitions
             var depths = Stage("stage_02", "잿빛 들판 심부", "짙은 안개 속. 쓰러진 동료를 구하지 못하면 돌아오지 못한다.");
             depths.EditorSetup(2, true, 5, "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf",
                 "mon_ash_archer");
+            depths.EditorSetMission(MissionType.Annihilation, 1.15f, 1.1f);
             depths.EditorSetRewards(90, 30, 60, 2);
 
             // 1~10단계 지역: 몰락한 왕국 (보스 5단계 몰락한 근위대장, 10단계 타락한 기사왕)
@@ -45,7 +46,7 @@ namespace LastArk.Data.Definitions
             var village = Stage("stage_03", "버려진 마을 어귀", "주민이 사라진 마을. 주술사가 괴물들의 상처를 아물게 한다.");
             village.EditorSetup(3, true, 5, "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_archer",
                 "mon_ash_shaman");
-            village.EditorSetMission(MissionType.Annihilation, 1.15f, 1.1f);
+            village.EditorSetMission(MissionType.Annihilation, 1.35f, 1.25f);
             village.EditorSetRewards(130, 40, 80, 2);
 
             var square = Stage("stage_04", "버려진 마을 광장", "녹슨 갑옷의 망령이 광장을 지킨다. 마녀의 불길을 조심하라.");
@@ -62,30 +63,30 @@ namespace LastArk.Data.Definitions
             var streets = Stage("stage_06", "잿빛 시가지", "무너진 상점가. 골목마다 무언가가 숨어 있다.");
             streets.EditorSetup(6, true, 5, "mon_ash_knight", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer",
                 "mon_ash_hexer");
-            streets.EditorSetMission(MissionType.Annihilation, 1.5f, 1.4f);
+            streets.EditorSetMission(MissionType.Annihilation, 1.85f, 1.7f);
             streets.EditorSetRewards(330, 90, 150, 3);
 
             var cathedral = Stage("stage_07", "무너진 대성당", "기도 대신 저주가 울려 퍼지는 곳.");
             cathedral.EditorSetup(7, true, 5, "mon_ash_knight", "mon_ash_knight", "mon_ash_wolf", "mon_ash_shaman",
                 "mon_ash_hexer");
-            cathedral.EditorSetMission(MissionType.Annihilation, 1.65f, 1.5f);
+            cathedral.EditorSetMission(MissionType.Annihilation, 1.85f, 1.7f);
             cathedral.EditorSetRewards(420, 100, 180, 3);
 
             var wall = Stage("stage_08", "왕성 외벽", "성벽 위에서 화살이 쏟아진다.");
             wall.EditorSetup(8, true, 5, "mon_ash_knight", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer",
                 "mon_ash_archer", "mon_ash_shaman");
-            wall.EditorSetMission(MissionType.Annihilation, 1.8f, 1.65f);
+            wall.EditorSetMission(MissionType.Annihilation, 2f, 1.8f);
             wall.EditorSetRewards(520, 120, 200, 3);
 
             var corridor = Stage("stage_09", "왕성 회랑", "옥좌로 이어지는 긴 회랑. 왕의 마지막 기사들이 길을 막는다.");
             corridor.EditorSetup(9, true, 5, "mon_ash_knight", "mon_ash_knight", "mon_ash_wolf", "mon_ash_wolf",
                 "mon_ash_hexer", "mon_ash_shaman");
-            corridor.EditorSetMission(MissionType.Annihilation, 2f, 1.8f);
+            corridor.EditorSetMission(MissionType.Annihilation, 1.9f, 1.8f);
             corridor.EditorSetRewards(630, 140, 220, 3);
 
             var throne = Stage("stage_10", "옥좌의 방", "[보스] 안개의 근원 중 하나. 타락한 기사왕을 쓰러뜨리면 승리.");
             throne.EditorSetup(10, true, 5, "mon_boss_fallen_king", "mon_ash_knight", "mon_ash_knight", "mon_ash_shaman");
-            throne.EditorSetMission(MissionType.BossHunt, 2f, 1.8f);
+            throne.EditorSetMission(MissionType.BossHunt, 1.35f, 1.35f);
             throne.EditorSetRewards(800, 200, 300, 5);
 
             return new List<StageDef> { outskirts, depths, village, square, gate, streets, cathedral, wall, corridor, throne };
@@ -167,12 +168,12 @@ namespace LastArk.Data.Definitions
 
             // 보스 (단계 배율 미적용). HP 50% 아래로 내려가면 분노
             var captain = Monster("mon_boss_captain", "몰락한 근위대장", "죽어서도 성문을 지키는 근위대장. 분노하면 더 빠르고 거칠어진다.");
-            captain.EditorSetup(CombatRole.Melee, 1400, 22, DamageType.Physical, 8, 4, 1.6f, 1.4f, 2.4f, 10, 4, 0.08f,
+            captain.EditorSetup(CombatRole.Melee, 1100, 21, DamageType.Physical, 8, 4, 1.6f, 1.4f, 2.4f, 10, 4, 0.08f,
                 true, "skill_cleave");
             captain.EditorSetupEnrage(0.5f, 1.3f, 0.8f);
 
             var king = Monster("mon_boss_fallen_king", "타락한 기사왕", "안개에 삼켜진 왕. 분노하면 주변 모두를 휩쓰는 일격을 쓴다.");
-            king.EditorSetup(CombatRole.Melee, 3200, 34, DamageType.Physical, 14, 8, 1.5f, 1.5f, 2.5f, 12, 5, 0.1f,
+            king.EditorSetup(CombatRole.Melee, 1600, 22, DamageType.Physical, 14, 8, 1.5f, 1.5f, 2.5f, 12, 5, 0.1f,
                 true, "skill_cleave");
             king.EditorSetupEnrage(0.5f, 1.4f, 0.75f, "skill_kings_wrath");
 
