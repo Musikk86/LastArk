@@ -83,12 +83,15 @@ namespace LastArk.Presentation.Battle
             }
 
             var rewards = result.Rewards;
-            if (rewards != null && (rewards.Gold > 0 || rewards.SummonStones > 0))
+            if (rewards != null && (rewards.Gold > 0 || rewards.SummonStones > 0 || rewards.AscensionStones > 0))
             {
                 var stones = rewards.SummonStones > 0
                     ? $"    소환석 <b>+{rewards.SummonStones}</b>" + (rewards.LuckySummonStone ? " (행운!)" : "")
                     : "";
-                text.AppendLine($"보상  골드 <b>+{rewards.Gold}</b>{stones}");
+                var ascension = rewards.AscensionStones > 0
+                    ? $"    승급석 <b>+{rewards.AscensionStones}</b>" + (rewards.LuckyAscensionStone ? " (행운!)" : "")
+                    : "";
+                text.AppendLine($"보상  골드 <b>+{rewards.Gold}</b>{stones}{ascension}");
             }
 
             text.AppendLine();
@@ -144,7 +147,7 @@ namespace LastArk.Presentation.Battle
 
             if (gain.AtMaxLevel)
             {
-                return $"<color=#{Hex(UiTheme.TextDim)}>Lv {gain.LevelAfter} 최대 레벨</color>";
+                return $"<color=#{Hex(UiTheme.TextDim)}>Lv {gain.LevelAfter} 최대 (승급 필요)</color>";
             }
 
             return gain.Exp > 0 ? $"경험치 +{gain.Exp}" : "";

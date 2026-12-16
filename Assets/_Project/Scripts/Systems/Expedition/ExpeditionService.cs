@@ -252,6 +252,17 @@ namespace LastArk.Systems.Expedition
                     report.SummonStones = 1;
                     report.LuckySummonStone = true;
                 }
+
+                // 승급석: 보스 단계 최초 클리어에 여러 개, 반복 클리어는 확률로 1개 (확률 0인 단계는 난수를 쓰지 않는다)
+                if (firstClear)
+                {
+                    report.AscensionStones = stage.FirstClearAscensionStones;
+                }
+                else if (stage.RepeatAscensionStoneChance > 0f && random.Value01() < stage.RepeatAscensionStoneChance)
+                {
+                    report.AscensionStones = 1;
+                    report.LuckyAscensionStone = true;
+                }
             }
             else if (outcome == BattleOutcome.Defeat || outcome == BattleOutcome.Timeout)
             {
@@ -261,6 +272,7 @@ namespace LastArk.Systems.Expedition
 
             save.player.AddResource(ResourceIds.Gold, report.Gold);
             save.player.AddResource(ResourceIds.SummonStone, report.SummonStones);
+            save.player.AddResource(ResourceIds.AscensionStone, report.AscensionStones);
 
             foreach (var unit in session.Battle.Allies)
             {

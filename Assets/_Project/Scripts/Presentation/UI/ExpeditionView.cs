@@ -223,10 +223,18 @@ namespace LastArk.Presentation.UI
             {
                 text.AppendLine(Colored(
                     $"  반복 클리어: {context.Balance.RepeatClearSummonStoneChance * 100f:0}% 확률로 소환석 1개", UiTheme.TextDim));
+                if (selectedStage.RepeatAscensionStoneChance > 0f)
+                {
+                    text.AppendLine(Colored(
+                        $"  반복 클리어: {selectedStage.RepeatAscensionStoneChance * 100f:0}% 확률로 승급석 1개", UiTheme.TextDim));
+                }
             }
             else
             {
-                text.AppendLine($"  최초 클리어: 골드 +{selectedStage.FirstClearGold}, 소환석 {selectedStage.FirstClearSummonStones}개");
+                text.AppendLine($"  최초 클리어: 골드 +{selectedStage.FirstClearGold}, 소환석 {selectedStage.FirstClearSummonStones}개" +
+                                (selectedStage.FirstClearAscensionStones > 0
+                                    ? $", 승급석 {selectedStage.FirstClearAscensionStones}개"
+                                    : ""));
             }
 
             text.AppendLine();

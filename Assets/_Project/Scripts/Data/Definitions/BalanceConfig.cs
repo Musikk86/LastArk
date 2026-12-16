@@ -211,6 +211,32 @@ namespace LastArk.Data.Definitions
         [SerializeField] private string rebelliousPersonalityId = "pers_rebellious";
         [SerializeField] private int rebelliousUndesiredJobChangeLoyalty = -25;
 
+        [Header("승급 (Phase 5 2단계) — 비용은 태생과 무관, 현재 등급 기준 (C4)")]
+        [Tooltip("MVP에서 승급으로 오를 수 있는 최고 등급")]
+        [Range(1, 7)] [SerializeField] private int ascensionMaxStar = 4;
+
+        [Tooltip("현재 등급별 승급석 비용 (1→2, 2→3, 3→4, …)")]
+        [SerializeField] private int[] ascensionStoneCost = { 2, 4, 8, 12, 16, 20 };
+
+        [Tooltip("현재 등급별 골드 비용 (1→2, 2→3, 3→4, …)")]
+        [SerializeField] private int[] ascensionGoldCost = { 300, 800, 2000, 4000, 7000, 10000 };
+
+        [Tooltip("이 등급 이상에서 승급하려면 1차 직업이 있어야 한다 (2 = 2→3성부터, 무직은 2성까지)")]
+        [Min(1)] [SerializeField] private int ascensionJobRequiredFromStar = 2;
+
+        public int AscensionMaxStar => ascensionMaxStar;
+        public int AscensionJobRequiredFromStar => ascensionJobRequiredFromStar;
+
+        public int AscensionStoneCost(int currentStar)
+        {
+            return ascensionStoneCost[Mathf.Clamp(currentStar - 1, 0, ascensionStoneCost.Length - 1)];
+        }
+
+        public int AscensionGoldCost(int currentStar)
+        {
+            return ascensionGoldCost[Mathf.Clamp(currentStar - 1, 0, ascensionGoldCost.Length - 1)];
+        }
+
         public float NoviceStylePowerRatio => noviceStylePowerRatio;
         public float NoviceRangedRange => noviceRangedRange;
         public string NoviceHealSkillId => noviceHealSkillId;

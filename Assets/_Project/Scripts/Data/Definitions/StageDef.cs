@@ -43,6 +43,16 @@ namespace LastArk.Data.Definitions
         [Tooltip("최초 클리어 소환석 (일반 2~3, 보스 5)")]
         [Min(0)] [SerializeField] private int firstClearSummonStones = 2;
 
+        [Header("승급석 (Phase 5 2단계) — 보스 단계에만")]
+        [Tooltip("최초 클리어 승급석")]
+        [Min(0)] [SerializeField] private int firstClearAscensionStones;
+
+        [Tooltip("반복 클리어에서 승급석 1개가 나올 확률")]
+        [Range(0f, 1f)] [SerializeField] private float repeatAscensionStoneChance;
+
+        public int FirstClearAscensionStones => firstClearAscensionStones;
+        public float RepeatAscensionStoneChance => repeatAscensionStoneChance;
+
         public int StageNumber => stageNumber;
         public bool Dangerous => dangerous;
         public int PartySize => partySize;
@@ -77,6 +87,12 @@ namespace LastArk.Data.Definitions
             goldReward = gold;
             firstClearGold = firstGold;
             firstClearSummonStones = firstStones;
+        }
+
+        public void EditorSetAscensionStones(int firstClear, float repeatChance)
+        {
+            firstClearAscensionStones = firstClear;
+            repeatAscensionStoneChance = repeatChance;
         }
 #endif
     }

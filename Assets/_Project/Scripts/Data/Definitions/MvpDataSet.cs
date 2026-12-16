@@ -60,6 +60,7 @@ namespace LastArk.Data.Definitions
             gate.EditorSetup(5, true, 5, "mon_boss_captain", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer");
             gate.EditorSetMission(MissionType.BossHunt, 1.3f, 1.25f);
             gate.EditorSetRewards(260, 80, 150, 5);
+            gate.EditorSetAscensionStones(5, 0.35f); // 승급석은 보스 단계에서만 (Phase 5 2단계)
 
             var streets = Stage("stage_06", "잿빛 시가지", "무너진 상점가. 골목마다 무언가가 숨어 있다.");
             streets.EditorSetup(6, true, 5, "mon_ash_knight", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer",
@@ -89,6 +90,7 @@ namespace LastArk.Data.Definitions
             throne.EditorSetup(10, true, 5, "mon_boss_fallen_king", "mon_ash_knight", "mon_ash_knight", "mon_ash_shaman");
             throne.EditorSetMission(MissionType.BossHunt, 1.35f, 1.35f);
             throne.EditorSetRewards(800, 200, 300, 5);
+            throne.EditorSetAscensionStones(8, 0.35f);
 
             return new List<StageDef> { outskirts, depths, village, square, gate, streets, cathedral, wall, corridor, throne };
         }

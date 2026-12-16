@@ -25,6 +25,8 @@ namespace LastArk.Presentation.UI
         private TextMeshProUGUI readOnlyText;
         private Button retireButton;
         private RectTransform jobChangeArea;
+        private Button ascendButton;
+        private TextMeshProUGUI ascendLabel;
         private HeroData hero;
 
         public void Build(ArkUiRoot arkRoot)
@@ -48,6 +50,10 @@ namespace LastArk.Presentation.UI
 
             retireButton = ui.Button("Retire", transform, "은퇴", UiTheme.FontBody, AskRetire, UiTheme.Danger);
             UiFactory.PlaceBottomRight((RectTransform)retireButton.transform, 30f, 24f, 300f, 70f);
+
+            ascendButton = ui.Button("Ascend", transform, "승급", UiTheme.FontSmall, AskAscend, UiTheme.ButtonSelected);
+            UiFactory.PlaceBottomRight((RectTransform)ascendButton.transform, 346f, 24f, 330f, 70f);
+            ascendLabel = ascendButton.GetComponentInChildren<TextMeshProUGUI>();
 
             // 전직 버튼 자리 (아래쪽 왼쪽, 전직 가능한 직업이 있을 때만 버튼이 생긴다)
             jobChangeArea = UiFactory.CreateRect("JobChangeArea", transform);
@@ -105,6 +111,7 @@ namespace LastArk.Presentation.UI
             info.AppendLine(HeroLeveling.IsMaxLevel(hero, balance)
                 ? $"레벨  {hero.level} / {maxLevel}  <color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Accent)}>(최대)</color>"
                 : $"레벨  {hero.level} / {maxLevel}  <size=22>경험치 {hero.exp} / {HeroLeveling.ExpToNext(hero.level, balance)}</size>");
+            info.AppendLine($"승급  {AscensionText(hero)}");
             info.AppendLine();
             AppendTitle(info, "잠재력");
             if (PotentialRules.IsRevealed(hero, balance))
@@ -204,6 +211,75 @@ namespace LastArk.Presentation.UI
                 : $"부상<pos=40%><color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}>{injury}</color>");
             traitColumn.text = traits.ToString();
             BuildJobChangeButtons();
+            UpdateAscendButton();
+        }
+
+        /// <summary>승급 상태 한 줄: 가능하면 비용, 아니면 이유.</summary>
+        private string AscensionText(HeroData target)
+        {
+            var ascension = root.Context.Ascension;
+            var cost = $"승급석 {ascension.StoneCost(target)} · 골드 {ascension.GoldCost(target)}";
+            switch (ascension.Check(target))
+            {
+                case AscensionStatus.Ok:
+                    return $"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Accent)}><b>가능</b></color>  <size=22>({cost})</size>";
+                case AscensionStatus.MaxStarReached:
+                    return Dim("최고 등급 (현재 버전)");
+                case AscensionStatus.NotMaxLevel:
+                    return Dim($"<size=22>최대 레벨에 도달하면 가능 ({cost})</size>");
+                case AscensionStatus.NeedsJob:
+                    return Dim("<size=22>무직은 여기까지. 전직하면 승급할 수 있습니다</size>");
+                case AscensionStatus.NotEnoughStones:
+                    return $"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}><size=22>승급석 부족 ({cost})</size></color>";
+                case AscensionStatus.NotEnoughGold:
+                    return $"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}><size=22>골드 부족 ({cost})</size></color>";
+                default:
+                    return Dim("-");
+            }
+        }
+
+        private void UpdateAscendButton()
+        {
+            var ascension = root.Context.Ascension;
+            var visible = retireButton.gameObject.activeSelf && ascension.Check(hero) != AscensionStatus.MaxStarReached;
+            ascendButton.gameObject.SetActive(visible);
+            if (!visible)
+            {
+                return;
+            }
+
+            ascendButton.interactable = ascension.Check(hero) == AscensionStatus.Ok;
+            ascendLabel.text = $"승급 ★{hero.currentStar + 1}  <size=20>(승급석 {ascension.StoneCost(hero)} · 골드 {ascension.GoldCost(hero)})</size>";
+        }
+
+        private void AskAscend()
+        {
+            var target = hero;
+            var context = root.Context;
+            var before = HeroLeveling.MaxLevel(target, context.Balance);
+            root.Confirm(
+                $"<b>{target.name}</b>을(를) {HeroFormat.ColoredStars(target.currentStar + 1)}로 승급시키겠습니까?\n\n" +
+                $"비용: 승급석 {context.Ascension.StoneCost(target)}개, 골드 {context.Ascension.GoldCost(target)}\n" +
+                $"최대 레벨 {before} → <b>{context.Balance.MaxLevelByStar[Mathf.Min(target.currentStar, context.Balance.MaxLevelByStar.Length - 1)]}</b>",
+                "승급", () => Ascend(target));
+        }
+
+        private void Ascend(HeroData target)
+        {
+            var context = root.Context;
+            if (context.Ascension.Ascend(target.id) != AscensionStatus.Ok)
+            {
+                root.ShowMessage("지금은 승급할 수 없습니다.");
+                return;
+            }
+
+            context.SaveGame(); // 자원을 쓰는 되돌릴 수 없는 변화이므로 바로 저장한다
+            root.ShowMessage($"{target.name}이(가) {target.currentStar}성으로 승급했습니다! 최대 레벨 {HeroLeveling.MaxLevel(target, context.Balance)}");
+            root.RefreshAll();
+            if (hero == target)
+            {
+                Fill();
+            }
         }
 
         /// <summary>전직 가능한 직업마다 버튼 하나 (아래쪽 왼쪽부터). 읽기 전용이면 만들지 않는다.</summary>
@@ -230,8 +306,8 @@ namespace LastArk.Presentation.UI
                 var rect = (RectTransform)button.transform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
                 rect.anchoredPosition = new Vector2(x, 0f);
-                rect.sizeDelta = new Vector2(250f, 70f);
-                x += 266f;
+                rect.sizeDelta = new Vector2(230f, 70f);
+                x += 246f;
             }
         }
 
