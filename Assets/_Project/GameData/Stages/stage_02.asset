@@ -24,3 +24,7 @@ MonoBehaviour:
   - mon_ash_wolf
   - mon_ash_wolf
   - mon_ash_archer
+  expReward: 90
+  goldReward: 30
+  firstClearGold: 60
+  firstClearSummonStones: 2

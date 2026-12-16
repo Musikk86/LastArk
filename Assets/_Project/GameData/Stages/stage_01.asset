@@ -14,12 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.StageDef
   id: stage_01
   displayName: "\uC7BF\uBE5B \uB4E4\uD310 \uC678\uACFD"
-  description: "\uC548\uAC1C\uAC00 \uC605\uC740 \uBC29\uC8FC \uADFC\uCC98. \uC704\uD5D8\uD558\uC9C0 \uC54A\uC740 \uC815\uCC30 \uC784\uBB34."
+  description: "\uC548\uAC1C\uAC00 \uC605\uC740 \uBC29\uC8FC \uADFC\uCC98. \uCCAB \uC815\uCC30\uC774\uC9C0\uB9CC \uBC29\uC2EC\uD558\uBA74 \uB3CC\uC544\uC624\uC9C0 \uBABB\uD55C\uB2E4."
   stageNumber: 1
-  dangerous: 0
+  dangerous: 1
   partySize: 5
   monsterIds:
   - mon_ash_ghoul
   - mon_ash_wolf
   - mon_ash_wolf
   - mon_ash_archer
+  expReward: 60
+  goldReward: 20
+  firstClearGold: 50
+  firstClearSummonStones: 2
