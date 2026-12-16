@@ -48,13 +48,10 @@ namespace LastArk.Presentation.UI
             UiFactory.Place(left, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, BottomBarHeight + 10f),
                 new Vector2(StageColumnWidth, -76f));
 
-            stageList = UiFactory.CreateRect("StageList", left);
-            UiFactory.Place(stageList, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -260f), Vector2.zero);
-            var stageLayout = stageList.gameObject.AddComponent<VerticalLayoutGroup>();
-            stageLayout.spacing = 10f;
-            stageLayout.childControlWidth = true;
-            stageLayout.childControlHeight = true;
-            stageLayout.childForceExpandHeight = false;
+            // 단계 10개: 스크롤 목록 (카드 약 3장이 보인다)
+            stageList = ui.ScrollList("StageList", left, 8f);
+            var stageScrollRect = (RectTransform)stageList.GetComponentInParent<ScrollRect>().transform;
+            UiFactory.Place(stageScrollRect, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -260f), Vector2.zero);
 
             var infoPanel = ui.Panel("StageInfo", left, UiTheme.Panel).rectTransform;
             UiFactory.Stretch(infoPanel, 0f, 276f, 0f, 0f);
@@ -136,7 +133,16 @@ namespace LastArk.Presentation.UI
                 var button = root.Ui.Button("Stage_" + stage.Id, stageList, label, UiTheme.FontBody,
                     () => SelectStage(target), color, TextAlignmentOptions.MidlineLeft);
                 button.interactable = root.Context.Expedition.IsUnlocked(stage);
-                UiFactory.SetHeight(button, 110f);
+                UiFactory.SetHeight(button, 80f);
+            }
+
+            // 고른 단계가 보이도록 스크롤 위치를 맞춘다
+            var scroll = stageList.GetComponentInParent<ScrollRect>();
+            var index = stages.IndexOf(selectedStage);
+            if (scroll != null && index >= 0 && stages.Count > 1)
+            {
+                Canvas.ForceUpdateCanvases();
+                scroll.verticalNormalizedPosition = 1f - (float)index / (stages.Count - 1);
             }
         }
 
@@ -180,6 +186,9 @@ namespace LastArk.Presentation.UI
             text.AppendLine($"<size=30><b>{selectedStage.StageNumber}단계 · {selectedStage.DisplayName}</b></size>");
             text.AppendLine(Colored(selectedStage.Description, UiTheme.TextDim));
             text.AppendLine();
+            text.AppendLine(selectedStage.MissionType == MissionType.BossHunt
+                ? $"임무  {Colored("보스 토벌전", UiTheme.Danger)} — 보스를 쓰러뜨리면 승리"
+                : "임무  섬멸전 — 적을 모두 쓰러뜨리면 승리");
             text.AppendLine($"출전 인원  최대 {selectedStage.PartySize}명");
             text.AppendLine();
             text.AppendLine(Colored("등장 몬스터", UiTheme.Accent));
@@ -200,7 +209,11 @@ namespace LastArk.Presentation.UI
 
             foreach (var id in order)
             {
-                text.AppendLine($"  {HeroFormat.NameOf<MonsterDef>(context.Database, id)} ×{counts[id]}");
+                var boss = context.Database.TryGet<MonsterDef>(id, out var monster) && monster.IsBoss;
+                var name = HeroFormat.NameOf<MonsterDef>(context.Database, id);
+                text.AppendLine(boss
+                    ? $"  {Colored($"<b>[보스] {name}</b>", UiTheme.Danger)}"
+                    : $"  {name} ×{counts[id]}");
             }
 
             text.AppendLine();

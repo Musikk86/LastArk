@@ -12,6 +12,7 @@ namespace LastArk.Systems.Combat
         RescueOrdered, // 구조 명령 (Source = 구조하러 가는 영웅, Target = 쓰러진 영웅)
         Rescued,       // 구조 완료 (Source = 구조한 영웅, Target = 구조된 영웅)
         Died,          // 영웅 영구 사망 (구조 시간 초과, 위험 전투만)
-        Retreated      // 후퇴 명령
+        Retreated,     // 후퇴 명령
+        Enraged        // 보스 분노 페이즈 시작 (Source = 보스)
     }
 }

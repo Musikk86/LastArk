@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 2026-12-16 (Phase 4 2단계: 단계 10개·몬스터·보스)
+- 추가: MissionType, 보스 분노 페이즈, 단계별 몬스터 강화 배율, 3~10단계, 몬스터 3종·보스 2종·몬스터 스킬 5개
+- 화면: 단계 목록 스크롤, 임무·보스 표시, 분노 연출
+- 테스트 123개 (난이도 보고서 포함)
+
 ## 2026-12-16 (Phase 4 1단계: 보상·경험치·레벨업·해금)
 - 결정: Phase 4에 레벨업 포함, 1~10단계 전부 위험 단계, 난이도 보통, 소환석은 최초 클리어 위주
 - 추가: HeroLeveling, HeroExpGain, RewardReport, PartyStatus.StageLocked, StageDef 보상 필드, BalanceConfig 성장·보상 값

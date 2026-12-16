@@ -9,6 +9,9 @@ namespace LastArk.Systems.Combat
         /// </summary>
         public bool Lethal;
 
+        /// <summary>보스 토벌전: 보스를 모두 쓰러뜨리면 남은 졸개와 상관없이 승리.</summary>
+        public bool WinOnBossDefeat;
+
         public static BattleRules Safe => new BattleRules { Lethal = false };
         public static BattleRules Dangerous => new BattleRules { Lethal = true };
     }

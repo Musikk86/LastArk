@@ -320,6 +320,11 @@ namespace LastArk.Systems.Combat
 
             if (defender.Hp > 0)
             {
+                if (defender.EnrageHpRatio > 0f && !defender.Enraged && defender.HpRatio <= defender.EnrageHpRatio)
+                {
+                    Enrage(defender);
+                }
+
                 return;
             }
 
@@ -338,6 +343,22 @@ namespace LastArk.Systems.Combat
                 defender.State = UnitState.Dead;
                 stepEvents.Add(new BattleEvent(Time, BattleEventType.Killed, attacker.Index, defender.Index));
             }
+        }
+
+        /// <summary>보스 페이즈 전환: 공격력·공격 속도가 오르고, 정해져 있으면 스킬이 바뀐다 (바로 한 번 쓸 수 있게).</summary>
+        private void Enrage(BattleUnit boss)
+        {
+            boss.Enraged = true;
+            boss.PhysicalAttack = (int)Math.Round(boss.PhysicalAttack * boss.EnrageAttackMultiplier);
+            boss.MagicAttack = (int)Math.Round(boss.MagicAttack * boss.EnrageAttackMultiplier);
+            boss.AttackInterval *= boss.EnrageIntervalMultiplier;
+            if (boss.EnrageSkill != null)
+            {
+                boss.Skill = boss.EnrageSkill;
+                boss.SkillCooldown = 0f;
+            }
+
+            stepEvents.Add(new BattleEvent(Time, BattleEventType.Enraged, boss.Index, boss.Index));
         }
 
         /// <summary>쓰러진 영웅의 구조 시간 확인. 위험 전투에서 시간을 넘기면 영구 사망.</summary>
@@ -412,7 +433,7 @@ namespace LastArk.Systems.Combat
                 return true;
             }
 
-            if (!AnyActive(enemies))
+            if (!AnyActive(enemies) || (Rules.WinOnBossDefeat && AllBossesDown()))
             {
                 Outcome = BattleOutcome.Victory;
             }
@@ -466,6 +487,27 @@ namespace LastArk.Systems.Combat
                 units.Add(unit);
                 list.Add(unit);
             }
+        }
+
+        /// <summary>적 중에 보스가 있고, 모두 쓰러졌는가 (보스가 없으면 false).</summary>
+        private bool AllBossesDown()
+        {
+            var anyBoss = false;
+            for (var i = 0; i < enemies.Count; i++)
+            {
+                if (!enemies[i].IsBoss)
+                {
+                    continue;
+                }
+
+                anyBoss = true;
+                if (enemies[i].IsActive)
+                {
+                    return false;
+                }
+            }
+
+            return anyBoss;
         }
 
         private static bool AnyActive(List<BattleUnit> list)

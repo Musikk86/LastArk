@@ -36,7 +36,24 @@ namespace LastArk.Data.Definitions
         [Tooltip("스킬 (SkillDef id). 비워 두면 기본 공격만")]
         [SerializeField] private string skillId;
 
+        [Header("보스 페이즈 (보스만): HP가 기준 아래로 처음 내려가면 분노")]
+        [Tooltip("분노 시작 HP 비율 (0이면 페이즈 없음)")]
+        [Range(0f, 1f)] [SerializeField] private float enrageHpRatio;
+
+        [Tooltip("분노 시 공격력 배율")]
+        [Min(1f)] [SerializeField] private float enrageAttackMultiplier = 1f;
+
+        [Tooltip("분노 시 공격 간격 배율 (1보다 작으면 더 빨리 공격)")]
+        [Range(0.2f, 1f)] [SerializeField] private float enrageIntervalMultiplier = 1f;
+
+        [Tooltip("분노 후 바꿔 쓰는 스킬 (SkillDef id). 비우면 기존 스킬 유지")]
+        [SerializeField] private string enrageSkillId;
+
         public CombatRole Role => role;
+        public float EnrageHpRatio => enrageHpRatio;
+        public float EnrageAttackMultiplier => enrageAttackMultiplier;
+        public float EnrageIntervalMultiplier => enrageIntervalMultiplier;
+        public string EnrageSkillId => enrageSkillId;
         public bool IsBoss => isBoss;
         public int MaxHp => maxHp;
         public int Attack => attack;
@@ -70,6 +87,14 @@ namespace LastArk.Data.Definitions
             critChance = crit;
             isBoss = boss;
             skillId = skill;
+        }
+
+        public void EditorSetupEnrage(float hpRatio, float attackMultiplier, float intervalMultiplier, string skill = "")
+        {
+            enrageHpRatio = hpRatio;
+            enrageAttackMultiplier = attackMultiplier;
+            enrageIntervalMultiplier = intervalMultiplier;
+            enrageSkillId = skill;
         }
 #endif
     }

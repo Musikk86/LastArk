@@ -27,6 +27,8 @@ namespace LastArk.Presentation.Battle
         private UnitState shownState = UnitState.Active;
         private float shownRatio = -1f;
         private int shownSeconds = -1;
+        private bool shownEnraged;
+        private static readonly Color EnragedColor = new Color(1f, 0.15f, 0.1f);
 
         public BattleUnitVisual(BattleUnit unit, Transform worldParent, RectTransform barParent, UiFactory ui)
         {
@@ -89,6 +91,17 @@ namespace LastArk.Presentation.Battle
             {
                 ApplyState(Unit.State);
                 changed = true;
+            }
+
+            // 보스 분노: 몸이 커지고 붉게 빛난다
+            if (Unit.Enraged && !shownEnraged)
+            {
+                shownEnraged = true;
+                if (Unit.IsActive)
+                {
+                    material.color = EnragedColor;
+                    body.localScale = Vector3.one * 1.5f;
+                }
             }
 
             var ratio = Unit.HpRatio;
@@ -185,6 +198,10 @@ namespace LastArk.Presentation.Battle
                     case CombatRole.Ranged:
                     case CombatRole.Caster:
                         return new Color(0.75f, 0.35f, 0.25f);
+                    case CombatRole.Healer:
+                        return new Color(0.55f, 0.3f, 0.6f);
+                    case CombatRole.Tank:
+                        return new Color(0.45f, 0.4f, 0.42f);
                     default:
                         return unit.IsBoss ? new Color(0.55f, 0.1f, 0.15f) : new Color(0.7f, 0.2f, 0.2f);
                 }

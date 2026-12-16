@@ -23,7 +23,14 @@ namespace LastArk.Data.Definitions
         [Tooltip("등장 몬스터 (MonsterDef id). 같은 id를 여러 번 넣으면 여러 마리")]
         [SerializeField] private List<string> monsterIds = new List<string>();
 
-        [Header("보상 (Phase 4) — 지급 규칙은 ExpeditionRewards")]
+        [Tooltip("임무 유형: 섬멸전 / 보스 토벌전")]
+        [SerializeField] private MissionType missionType = MissionType.Annihilation;
+
+        [Header("몬스터 강화 배율 (보스에는 적용하지 않음)")]
+        [Min(0.1f)] [SerializeField] private float monsterHpMultiplier = 1f;
+        [Min(0.1f)] [SerializeField] private float monsterAttackMultiplier = 1f;
+
+        [Header("보상 (Phase 4) — 지급 규칙은 ExpeditionService.GiveRewards")]
         [Tooltip("승리할 때마다 출전 영웅 한 명당 경험치 (전사자 제외)")]
         [Min(0)] [SerializeField] private int expReward = 50;
 
@@ -40,6 +47,9 @@ namespace LastArk.Data.Definitions
         public bool Dangerous => dangerous;
         public int PartySize => partySize;
         public IReadOnlyList<string> MonsterIds => monsterIds;
+        public MissionType MissionType => missionType;
+        public float MonsterHpMultiplier => monsterHpMultiplier;
+        public float MonsterAttackMultiplier => monsterAttackMultiplier;
         public int ExpReward => expReward;
         public int GoldReward => goldReward;
         public int FirstClearGold => firstClearGold;
@@ -52,6 +62,13 @@ namespace LastArk.Data.Definitions
             dangerous = isDangerous;
             partySize = size;
             monsterIds = new List<string>(monsters);
+        }
+
+        public void EditorSetMission(MissionType type, float hpMultiplier, float attackMultiplier)
+        {
+            missionType = type;
+            monsterHpMultiplier = hpMultiplier;
+            monsterAttackMultiplier = attackMultiplier;
         }
 
         public void EditorSetRewards(int exp, int gold, int firstGold, int firstStones)

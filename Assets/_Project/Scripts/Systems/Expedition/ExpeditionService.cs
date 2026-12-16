@@ -177,10 +177,15 @@ namespace LastArk.Systems.Expedition
             var enemies = new List<BattleUnit>(stage.MonsterIds.Count);
             foreach (var id in stage.MonsterIds)
             {
-                enemies.Add(BattleUnitFactory.FromMonster(database.Get<MonsterDef>(id), database));
+                enemies.Add(BattleUnitFactory.FromMonster(database.Get<MonsterDef>(id), database,
+                    stage.MonsterHpMultiplier, stage.MonsterAttackMultiplier));
             }
 
-            var rules = new BattleRules { Lethal = IsLethal(stage) };
+            var rules = new BattleRules
+            {
+                Lethal = IsLethal(stage),
+                WinOnBossDefeat = stage.MissionType == MissionType.BossHunt
+            };
             session = new BattleSession(stage, new BattleSimulator(allies, enemies, balance, random, rules));
             return PartyStatus.Ok;
         }

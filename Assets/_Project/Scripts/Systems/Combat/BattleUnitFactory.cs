@@ -1,3 +1,4 @@
+using System;
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
 using LastArk.Systems.Heroes;
@@ -45,26 +46,48 @@ namespace LastArk.Systems.Combat
             };
         }
 
-        public static BattleUnit FromMonster(MonsterDef monster, GameDatabase database)
+        /// <summary>
+        /// 몬스터 유닛. hpMultiplier·attackMultiplier는 단계별 강화 배율 (StageDef) — 보스는 자기 수치를 그대로 쓴다.
+        /// </summary>
+        public static BattleUnit FromMonster(MonsterDef monster, GameDatabase database,
+            float hpMultiplier = 1f, float attackMultiplier = 1f)
         {
             SkillDef skill = null;
+            SkillDef enrageSkill = null;
             if (database != null && !string.IsNullOrEmpty(monster.SkillId))
             {
                 database.TryGet(monster.SkillId, out skill);
             }
 
+            if (database != null && !string.IsNullOrEmpty(monster.EnrageSkillId))
+            {
+                database.TryGet(monster.EnrageSkillId, out enrageSkill);
+            }
+
+            if (monster.IsBoss)
+            {
+                hpMultiplier = 1f;
+                attackMultiplier = 1f;
+            }
+
+            var hp = Math.Max(1, (int)Math.Round(monster.MaxHp * hpMultiplier));
+            var attack = (int)Math.Round(monster.Attack * attackMultiplier);
             return new BattleUnit
             {
+                EnrageHpRatio = monster.EnrageHpRatio,
+                EnrageAttackMultiplier = monster.EnrageAttackMultiplier,
+                EnrageIntervalMultiplier = monster.EnrageIntervalMultiplier,
+                EnrageSkill = enrageSkill,
                 IsHero = false,
                 IsBoss = monster.IsBoss,
                 SourceId = monster.Id,
                 Name = monster.DisplayName,
                 Role = monster.Role,
                 Row = DefaultRow(monster.Role),
-                MaxHp = monster.MaxHp,
-                Hp = monster.MaxHp,
-                PhysicalAttack = monster.DamageType == DamageType.Physical ? monster.Attack : 0,
-                MagicAttack = monster.DamageType == DamageType.Magic ? monster.Attack : 0,
+                MaxHp = hp,
+                Hp = hp,
+                PhysicalAttack = monster.DamageType == DamageType.Physical ? attack : 0,
+                MagicAttack = monster.DamageType == DamageType.Magic ? attack : 0,
                 PhysicalDefense = monster.PhysicalDefense,
                 MagicDefense = monster.MagicDefense,
                 AttackType = monster.DamageType,

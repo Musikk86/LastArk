@@ -40,7 +40,55 @@ namespace LastArk.Data.Definitions
                 "mon_ash_archer");
             depths.EditorSetRewards(90, 30, 60, 2);
 
-            return new List<StageDef> { outskirts, depths };
+            // 1~10단계 지역: 몰락한 왕국 (보스 5단계 몰락한 근위대장, 10단계 타락한 기사왕)
+            // 몬스터 강화 배율(체력·공격력)은 보스에게는 적용하지 않는다. 수치는 Phase 4 3단계에서 모의 전투로 조정
+            var village = Stage("stage_03", "버려진 마을 어귀", "주민이 사라진 마을. 주술사가 괴물들의 상처를 아물게 한다.");
+            village.EditorSetup(3, true, 5, "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_archer",
+                "mon_ash_shaman");
+            village.EditorSetMission(MissionType.Annihilation, 1.15f, 1.1f);
+            village.EditorSetRewards(130, 40, 80, 2);
+
+            var square = Stage("stage_04", "버려진 마을 광장", "녹슨 갑옷의 망령이 광장을 지킨다. 마녀의 불길을 조심하라.");
+            square.EditorSetup(4, true, 5, "mon_ash_knight", "mon_ash_ghoul", "mon_ash_wolf", "mon_ash_wolf",
+                "mon_ash_hexer");
+            square.EditorSetMission(MissionType.Annihilation, 1.25f, 1.2f);
+            square.EditorSetRewards(180, 50, 100, 3);
+
+            var gate = Stage("stage_05", "무너진 성문", "[보스] 왕국의 마지막 성문. 근위대장은 죽어서도 문을 지킨다. 대장을 쓰러뜨리면 승리.");
+            gate.EditorSetup(5, true, 5, "mon_boss_captain", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer");
+            gate.EditorSetMission(MissionType.BossHunt, 1.3f, 1.25f);
+            gate.EditorSetRewards(260, 80, 150, 5);
+
+            var streets = Stage("stage_06", "잿빛 시가지", "무너진 상점가. 골목마다 무언가가 숨어 있다.");
+            streets.EditorSetup(6, true, 5, "mon_ash_knight", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer",
+                "mon_ash_hexer");
+            streets.EditorSetMission(MissionType.Annihilation, 1.5f, 1.4f);
+            streets.EditorSetRewards(330, 90, 150, 3);
+
+            var cathedral = Stage("stage_07", "무너진 대성당", "기도 대신 저주가 울려 퍼지는 곳.");
+            cathedral.EditorSetup(7, true, 5, "mon_ash_knight", "mon_ash_knight", "mon_ash_wolf", "mon_ash_shaman",
+                "mon_ash_hexer");
+            cathedral.EditorSetMission(MissionType.Annihilation, 1.65f, 1.5f);
+            cathedral.EditorSetRewards(420, 100, 180, 3);
+
+            var wall = Stage("stage_08", "왕성 외벽", "성벽 위에서 화살이 쏟아진다.");
+            wall.EditorSetup(8, true, 5, "mon_ash_knight", "mon_ash_ghoul", "mon_ash_ghoul", "mon_ash_archer",
+                "mon_ash_archer", "mon_ash_shaman");
+            wall.EditorSetMission(MissionType.Annihilation, 1.8f, 1.65f);
+            wall.EditorSetRewards(520, 120, 200, 3);
+
+            var corridor = Stage("stage_09", "왕성 회랑", "옥좌로 이어지는 긴 회랑. 왕의 마지막 기사들이 길을 막는다.");
+            corridor.EditorSetup(9, true, 5, "mon_ash_knight", "mon_ash_knight", "mon_ash_wolf", "mon_ash_wolf",
+                "mon_ash_hexer", "mon_ash_shaman");
+            corridor.EditorSetMission(MissionType.Annihilation, 2f, 1.8f);
+            corridor.EditorSetRewards(630, 140, 220, 3);
+
+            var throne = Stage("stage_10", "옥좌의 방", "[보스] 안개의 근원 중 하나. 타락한 기사왕을 쓰러뜨리면 승리.");
+            throne.EditorSetup(10, true, 5, "mon_boss_fallen_king", "mon_ash_knight", "mon_ash_knight", "mon_ash_shaman");
+            throne.EditorSetMission(MissionType.BossHunt, 2f, 1.8f);
+            throne.EditorSetRewards(800, 200, 300, 5);
+
+            return new List<StageDef> { outskirts, depths, village, square, gate, streets, cathedral, wall, corridor, throne };
         }
 
         public static List<JobDef> CreateJobs()
@@ -76,7 +124,19 @@ namespace LastArk.Data.Definitions
                 Skill("skill_fireball", "화염구", "불덩이를 던져 대상 주변의 적까지 태운다.",
                     SkillEffect.Damage, SkillTarget.CurrentEnemy, DamageType.Magic, 8f, 5.5f, 1.6f, 1.5f),
                 Skill("skill_heal", "치유", "가장 다친 동료의 상처를 치료한다.",
-                    SkillEffect.Heal, SkillTarget.AllyLowestHpRatio, DamageType.Magic, 5f, 5f, 2f)
+                    SkillEffect.Heal, SkillTarget.AllyLowestHpRatio, DamageType.Magic, 5f, 5f, 2f),
+
+                // 몬스터 스킬
+                Skill("skill_crushing_blow", "분쇄 일격", "녹슨 철퇴로 내리쳐 큰 피해를 준다.",
+                    SkillEffect.Damage, SkillTarget.CurrentEnemy, DamageType.Physical, 8f, 1.2f, 1.8f),
+                Skill("skill_ash_mend", "잿빛 봉합", "재를 엮어 동료 괴물의 상처를 메운다.",
+                    SkillEffect.Heal, SkillTarget.AllyLowestHpRatio, DamageType.Magic, 7f, 5f, 2f),
+                Skill("skill_ash_burst", "잿불 폭발", "잿불을 터뜨려 대상 주변을 함께 태운다.",
+                    SkillEffect.Damage, SkillTarget.CurrentEnemy, DamageType.Magic, 9f, 5.5f, 1.4f, 1.5f),
+                Skill("skill_cleave", "휩쓸기", "큰 무기를 휘둘러 앞의 적들을 한꺼번에 벤다.",
+                    SkillEffect.Damage, SkillTarget.CurrentEnemy, DamageType.Physical, 7f, 1.5f, 1.5f, 2f),
+                Skill("skill_kings_wrath", "왕의 분노", "분노한 기사왕이 검을 내리꽂아 주변을 휩쓴다.",
+                    SkillEffect.Damage, SkillTarget.CurrentEnemy, DamageType.Physical, 6f, 1.5f, 1.8f, 3f)
             };
         }
 
@@ -92,7 +152,31 @@ namespace LastArk.Data.Definitions
             var archer = Monster("mon_ash_archer", "잿빛 궁병", "안개에 잠식된 옛 병사. 멀리서 활을 쏜다.");
             archer.EditorSetup(CombatRole.Ranged, 100, 12, DamageType.Physical, 2, 3, 1.8f, 6f, 2f, 8, 6, 0.05f);
 
-            return new List<MonsterDef> { ghoul, wolf, archer };
+            // Phase 4: 3~10단계용 (단계 배율로 강해진다)
+            var knight = Monster("mon_ash_knight", "녹슨 망령 기사", "왕국을 지키던 기사의 망령. 단단하고 묵직하다.");
+            knight.EditorSetup(CombatRole.Tank, 260, 13, DamageType.Physical, 10, 2, 1.8f, 1.2f, 2f, 7, 3, 0.05f,
+                false, "skill_crushing_blow");
+
+            var shaman = Monster("mon_ash_shaman", "잿빛 주술사", "재를 엮어 동료 괴물을 치료한다. 먼저 노려야 한다.");
+            shaman.EditorSetup(CombatRole.Healer, 110, 10, DamageType.Magic, 2, 6, 1.8f, 5f, 2f, 8, 6, 0.05f,
+                false, "skill_ash_mend");
+
+            var hexer = Monster("mon_ash_hexer", "잿불 마녀", "멀리서 잿불을 터뜨려 여럿을 함께 태운다.");
+            hexer.EditorSetup(CombatRole.Caster, 90, 14, DamageType.Magic, 1, 5, 2f, 5.5f, 2f, 8, 5, 0.05f,
+                false, "skill_ash_burst");
+
+            // 보스 (단계 배율 미적용). HP 50% 아래로 내려가면 분노
+            var captain = Monster("mon_boss_captain", "몰락한 근위대장", "죽어서도 성문을 지키는 근위대장. 분노하면 더 빠르고 거칠어진다.");
+            captain.EditorSetup(CombatRole.Melee, 1400, 22, DamageType.Physical, 8, 4, 1.6f, 1.4f, 2.4f, 10, 4, 0.08f,
+                true, "skill_cleave");
+            captain.EditorSetupEnrage(0.5f, 1.3f, 0.8f);
+
+            var king = Monster("mon_boss_fallen_king", "타락한 기사왕", "안개에 삼켜진 왕. 분노하면 주변 모두를 휩쓰는 일격을 쓴다.");
+            king.EditorSetup(CombatRole.Melee, 3200, 34, DamageType.Physical, 14, 8, 1.5f, 1.5f, 2.5f, 12, 5, 0.1f,
+                true, "skill_cleave");
+            king.EditorSetupEnrage(0.5f, 1.4f, 0.75f, "skill_kings_wrath");
+
+            return new List<MonsterDef> { ghoul, wolf, archer, knight, shaman, hexer, captain, king };
         }
 
         public static List<OriginDef> CreateOrigins()

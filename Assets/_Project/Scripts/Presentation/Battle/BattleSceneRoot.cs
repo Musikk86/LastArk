@@ -357,7 +357,12 @@ namespace LastArk.Presentation.Battle
                         AddLog($"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}><b>{battle.Units[e.Target].Name} 전사</b></color>");
                         break;
                     case BattleEventType.Killed:
-                        AddLog($"{battle.Units[e.Target].Name} 처치");
+                        AddLog(battle.Units[e.Target].IsBoss
+                            ? $"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Accent)}><b>{battle.Units[e.Target].Name} 토벌!</b></color>"
+                            : $"{battle.Units[e.Target].Name} 처치");
+                        break;
+                    case BattleEventType.Enraged:
+                        AddLog($"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}><b>{battle.Units[e.Source].Name}이(가) 분노했다!</b> 공격이 거세집니다.</color>");
                         break;
                 }
             }

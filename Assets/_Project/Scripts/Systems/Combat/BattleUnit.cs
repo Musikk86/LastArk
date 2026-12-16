@@ -35,6 +35,13 @@ namespace LastArk.Systems.Combat
         public float CritChance;
         public SkillDef Skill;
 
+        // 보스 페이즈 (EnrageHpRatio 0 = 없음)
+        public float EnrageHpRatio;
+        public float EnrageAttackMultiplier = 1f;
+        public float EnrageIntervalMultiplier = 1f;
+        public SkillDef EnrageSkill;
+        public bool Enraged;
+
         // 진행 상태
         public UnitState State = UnitState.Active;
         public Vector2 Position;

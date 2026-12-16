@@ -1,7 +1,16 @@
 # 개발 진행 상황
 
 **마지막 갱신**: 2026-12-16
-**현재 단계**: **Phase 4 던전 — 1단계 완료(2026-12-16), 다음 2단계(단계 10개·몬스터·보스)** (Phase 3 완료 2026-12-16)
+**현재 단계**: **Phase 4 던전 — 2단계(단계 10개·몬스터·보스) 코드 완료, 에디터 확인 대기** (1단계 완료 2026-12-16)
+
+## Phase 4 2단계 (2026-12-16 코드 작성)
+- [x] MissionType(섬멸전·보스 토벌전), BattleRules.WinOnBossDefeat
+- [x] 보스 분노 페이즈: MonsterDef enrage 필드, BattleUnit 분노 상태, BattleEventType.Enraged (HP 50%↓ 한 번)
+- [x] StageDef 몬스터 강화 배율(보스 미적용), BattleUnitFactory.FromMonster 배율 인자
+- [x] 데이터: 단계 10개(몰락한 왕국), 일반 몬스터 6종(+망령 기사·주술사·마녀), 보스 2종, 몬스터 스킬 5개
+- [x] 화면: 단계 목록 스크롤(고른 단계로 자동 이동), 임무 유형·[보스] 표시, 분노 시 보스가 커지고 붉어짐, 사건 기록(분노·토벌)
+- [x] 테스트: BossAndStageDataTests 6개, StageDifficultyReportTests 1개(단계×레벨 승률표) → 총 123개, compile-check 통과
+- [ ] 에디터 확인 (MVP 데이터 생성 → Test Runner → 난이도 보고서 확인 → 플레이)
 
 ## Phase 4 1단계 (2026-12-16 코드 작성)
 - [x] BalanceConfig: 등급별 최대 레벨, 경험치 곡선, 패배 경험치 비율 25%, 반복 클리어 소환석 확률 10%
