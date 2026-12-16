@@ -30,3 +30,5 @@ MonoBehaviour:
   goldReward: 80
   firstClearGold: 150
   firstClearSummonStones: 5
+  firstClearAscensionStones: 5
+  repeatAscensionStoneChance: 0.35
