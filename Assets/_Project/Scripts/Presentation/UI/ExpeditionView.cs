@@ -62,7 +62,7 @@ namespace LastArk.Presentation.UI
             var right = UiFactory.CreateRect("HeroColumn", transform);
             UiFactory.Stretch(right, StageColumnWidth + 30f, 76f, 0f, BottomBarHeight + 10f);
 
-            var hint = ui.Text("Hint", right, "영웅을 눌러 출전/해제합니다. 오른쪽 버튼으로 전열·후열을 바꿉니다.",
+            var hint = ui.Text("Hint", right, "영웅을 눌러 출전/해제합니다. 오른쪽 버튼으로 전열·후열을 바꿉니다.  (회색 = 출신, 흰색 = 직업)",
                 UiTheme.FontSmall, UiTheme.TextDim);
             UiFactory.Place(hint.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -40f), Vector2.zero);
 
@@ -278,9 +278,11 @@ namespace LastArk.Presentation.UI
                     ? slot != null ? Colored("출전", UiTheme.Accent) : ""
                     : Colored(HeroFormat.InjuryLabel(hero, now), UiTheme.Danger);
 
+                // 출신(이전 직업)은 흐린 색, 현재 직업은 밝은 색
                 var text = $"{HeroFormat.ColoredStars(hero.currentStar)}<pos=9%><b>{hero.name}</b>" +
-                           $"<pos=30%>{HeroFormat.NameOf<JobDef>(context.Database, hero.jobId)}" +
-                           $"<pos=45%>Lv {hero.level}<pos=55%>전투력 {powerCache[hero]}<pos=70%>{status}";
+                           $"<pos=27%>{Colored(HeroFormat.NameOf<OriginDef>(context.Database, hero.originId), UiTheme.TextDim)}" +
+                           $"<pos=39%>{HeroFormat.NameOf<JobDef>(context.Database, hero.jobId)}" +
+                           $"<pos=50%>Lv {hero.level}<pos=59%>전투력 {powerCache[hero]}<pos=73%>{status}";
                 var color = slot != null ? UiTheme.HighlightCard : UiTheme.PanelLight;
                 var target = hero;
                 var row = root.Ui.Button("Hero_" + hero.id, heroList, text, UiTheme.FontSmall,
