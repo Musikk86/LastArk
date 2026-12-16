@@ -1,6 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using LastArk.Core;
 using LastArk.Data.Runtime;
+using LastArk.Systems.Heroes;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -228,8 +229,27 @@ namespace LastArk.Presentation.UI
             var label = ui.Text("DevLabel", nav, "개발용", UiTheme.FontSmall, UiTheme.TextDim);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0f, 0f);
             label.rectTransform.pivot = new Vector2(0f, 0f);
-            label.rectTransform.anchoredPosition = new Vector2(24f, 310f);
+            label.rectTransform.anchoredPosition = new Vector2(24f, 380f);
             label.rectTransform.sizeDelta = new Vector2(NavWidth - 48f, 40f);
+
+            // 승급 확인용: 살아 있는 영웅 전원에게 경험치 (최대 레벨에서 멈춘다)
+            AddDevButton(nav, "전원 경험치 +2000", 310f, () =>
+            {
+                var leveled = 0;
+                foreach (var hero in context.Save.heroes)
+                {
+                    var before = hero.level;
+                    HeroLeveling.AddExp(hero, 2000, context.Balance);
+                    if (hero.level > before)
+                    {
+                        leveled++;
+                    }
+                }
+
+                context.SaveGame();
+                ShowMessage($"전원 경험치 +2000, {leveled}명 레벨 상승 (개발용)");
+                RefreshAll();
+            });
 
             // 플레이 확인용: 경상·중상을 기다리지 않고 바로 회복 (실제 게임은 시간이 지나야 회복, 의무실은 Phase 6)
             AddDevButton(nav, "부상 모두 회복", 240f, () =>
