@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9f28592e10ce445a22bdc64fd6ddf3, type: 3}
+  m_Name: mon_boss_captain
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.MonsterDef
+  id: mon_boss_captain
+  displayName: "\uBAB0\uB77D\uD55C \uADFC\uC704\uB300\uC7A5"
+  description: "\uC8FD\uC5B4\uC11C\uB3C4 \uC131\uBB38\uC744 \uC9C0\uD0A4\uB294 \uADFC\uC704\uB300\uC7A5. \uBD84\uB178\uD558\uBA74 \uB354 \uBE60\uB974\uACE0 \uAC70\uCE60\uC5B4\uC9C4\uB2E4."
+  role: 2
+  isBoss: 1
+  maxHp: 1400
+  attack: 22
+  damageType: 0
+  physicalDefense: 8
+  magicDefense: 4
+  attackInterval: 1.6
+  attackRange: 1.4
+  moveSpeed: 2.4
+  accuracy: 10
+  evasion: 4
+  critChance: 0.08
+  skillId: skill_cleave
+  enrageHpRatio: 0.5
+  enrageAttackMultiplier: 1.3
+  enrageIntervalMultiplier: 0.8
+  enrageSkillId: 

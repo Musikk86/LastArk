@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9f28592e10ce445a22bdc64fd6ddf3, type: 3}
+  m_Name: mon_ash_hexer
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.MonsterDef
+  id: mon_ash_hexer
+  displayName: "\uC7BF\uBD88 \uB9C8\uB140"
+  description: "\uBA40\uB9AC\uC11C \uC7BF\uBD88\uC744 \uD130\uB728\uB824 \uC5EC\uB7FF\uC744 \uD568\uAED8 \uD0DC\uC6B4\uB2E4."
+  role: 4
+  isBoss: 0
+  maxHp: 90
+  attack: 14
+  damageType: 1
+  physicalDefense: 1
+  magicDefense: 5
+  attackInterval: 2
+  attackRange: 5.5
+  moveSpeed: 2
+  accuracy: 8
+  evasion: 5
+  critChance: 0.05
+  skillId: skill_ash_burst
+  enrageHpRatio: 0
+  enrageAttackMultiplier: 1
+  enrageIntervalMultiplier: 1
+  enrageSkillId: 

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e7271a0e7eb7584aae0738435264e35, type: 3}
+  m_Name: stage_09
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.StageDef
+  id: stage_09
+  displayName: "\uC655\uC131 \uD68C\uB791"
+  description: "\uC625\uC88C\uB85C \uC774\uC5B4\uC9C0\uB294 \uAE34 \uD68C\uB791. \uC655\uC758 \uB9C8\uC9C0\uB9C9 \uAE30\uC0AC\uB4E4\uC774 \uAE38\uC744 \uB9C9\uB294\uB2E4."
+  stageNumber: 9
+  dangerous: 1
+  partySize: 5
+  monsterIds:
+  - mon_ash_knight
+  - mon_ash_knight
+  - mon_ash_wolf
+  - mon_ash_wolf
+  - mon_ash_hexer
+  - mon_ash_shaman
+  missionType: 0
+  monsterHpMultiplier: 2
+  monsterAttackMultiplier: 1.8
+  expReward: 630
+  goldReward: 140
+  firstClearGold: 220
+  firstClearSummonStones: 3

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9f28592e10ce445a22bdc64fd6ddf3, type: 3}
+  m_Name: mon_boss_fallen_king
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.MonsterDef
+  id: mon_boss_fallen_king
+  displayName: "\uD0C0\uB77D\uD55C \uAE30\uC0AC\uC655"
+  description: "\uC548\uAC1C\uC5D0 \uC0BC\uCF1C\uC9C4 \uC655. \uBD84\uB178\uD558\uBA74 \uC8FC\uBCC0 \uBAA8\uB450\uB97C \uD729\uC4F0\uB294 \uC77C\uACA9\uC744 \uC4F4\uB2E4."
+  role: 2
+  isBoss: 1
+  maxHp: 3200
+  attack: 34
+  damageType: 0
+  physicalDefense: 14
+  magicDefense: 8
+  attackInterval: 1.5
+  attackRange: 1.5
+  moveSpeed: 2.5
+  accuracy: 12
+  evasion: 5
+  critChance: 0.1
+  skillId: skill_cleave
+  enrageHpRatio: 0.5
+  enrageAttackMultiplier: 1.4
+  enrageIntervalMultiplier: 0.75
+  enrageSkillId: skill_kings_wrath

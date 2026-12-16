@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9f28592e10ce445a22bdc64fd6ddf3, type: 3}
+  m_Name: mon_ash_shaman
+  m_EditorClassIdentifier: LastArk.Runtime::LastArk.Data.Definitions.MonsterDef
+  id: mon_ash_shaman
+  displayName: "\uC7BF\uBE5B \uC8FC\uC220\uC0AC"
+  description: "\uC7AC\uB97C \uC5EE\uC5B4 \uB3D9\uB8CC \uAD34\uBB3C\uC744 \uCE58\uB8CC\uD55C\uB2E4. \uBA3C\uC800 \uB178\uB824\uC57C \uD55C\uB2E4."
+  role: 5
+  isBoss: 0
+  maxHp: 110
+  attack: 10
+  damageType: 1
+  physicalDefense: 2
+  magicDefense: 6
+  attackInterval: 1.8
+  attackRange: 5
+  moveSpeed: 2
+  accuracy: 8
+  evasion: 6
+  critChance: 0.05
+  skillId: skill_ash_mend
+  enrageHpRatio: 0
+  enrageAttackMultiplier: 1
+  enrageIntervalMultiplier: 1
+  enrageSkillId: 
