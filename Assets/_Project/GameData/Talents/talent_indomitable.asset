@@ -18,7 +18,7 @@ MonoBehaviour:
   isPositive: 1
   weight: 0.8
   discoveryTrigger: 3
-  triggerThreshold: 0.3
+  triggerThreshold: 0.5
   discoveryChance: 0.3
   maxHpRatio: 0
   physicalAttackRatio: 0
