@@ -228,8 +228,29 @@ namespace LastArk.Presentation.UI
             var label = ui.Text("DevLabel", nav, "개발용", UiTheme.FontSmall, UiTheme.TextDim);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0f, 0f);
             label.rectTransform.pivot = new Vector2(0f, 0f);
-            label.rectTransform.anchoredPosition = new Vector2(24f, 240f);
+            label.rectTransform.anchoredPosition = new Vector2(24f, 310f);
             label.rectTransform.sizeDelta = new Vector2(NavWidth - 48f, 40f);
+
+            // 플레이 확인용: 경상·중상을 기다리지 않고 바로 회복 (실제 게임은 시간이 지나야 회복, 의무실은 Phase 6)
+            AddDevButton(nav, "부상 모두 회복", 240f, () =>
+            {
+                var healed = 0;
+                foreach (var hero in context.Save.heroes)
+                {
+                    if (hero.injury.severity == InjurySeverity.None)
+                    {
+                        continue;
+                    }
+
+                    hero.injury.severity = InjurySeverity.None;
+                    hero.injury.recoverAtUtc = 0;
+                    healed++;
+                }
+
+                context.SaveGame();
+                ShowMessage(healed > 0 ? $"영웅 {healed}명의 부상을 회복시켰습니다. (개발용)" : "부상 중인 영웅이 없습니다.");
+                RefreshAll();
+            });
 
             // 영구 사망 확인용: 클리어한 위험 단계를 다시 "최초 클리어 전"으로 되돌린다
             AddDevButton(nav, "클리어 기록 초기화", 170f, () =>
