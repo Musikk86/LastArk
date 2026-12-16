@@ -61,6 +61,11 @@ namespace LastArk.Presentation.Battle
         private int framesWithUnexpectedAllocation;
         private int unexpectedAllocations;
         private int maxUnexpectedInFrame;
+        private long unexpectedBytes;
+        private long maxUnexpectedBytesInFrame;
+        private const float MaxUnexpectedFrameRatio = 0.01f;
+        private const long MaxBytesPerFrame = 2048;
+        private const int MaxCountPerFrame = 10;
 
         private void Awake()
         {
@@ -128,8 +133,10 @@ namespace LastArk.Presentation.Battle
 
             var measuring = allocationCounter != null && allocationCounter.IsAvailable && Time.frameCount > 2;
             expectedAllocationThisFrame = false;
+            long bytesBefore = 0;
             if (measuring)
             {
+                bytesBefore = System.GC.GetAllocatedBytesForCurrentThread();
                 allocationCounter.Begin();
             }
 
@@ -137,7 +144,8 @@ namespace LastArk.Presentation.Battle
 
             if (measuring)
             {
-                RecordAllocations(allocationCounter.End());
+                var count = allocationCounter.End();
+                RecordAllocations(count, System.GC.GetAllocatedBytesForCurrentThread() - bytesBefore);
             }
 
             if (battle.IsFinished)
@@ -191,7 +199,7 @@ namespace LastArk.Presentation.Battle
             RefreshTopBar();
         }
 
-        private void RecordAllocations(int count)
+        private void RecordAllocations(int count, long bytes)
         {
             measuredFrames++;
 
@@ -214,9 +222,15 @@ namespace LastArk.Presentation.Battle
 
             framesWithUnexpectedAllocation++;
             unexpectedAllocations += count;
+            unexpectedBytes += bytes;
             if (count > maxUnexpectedInFrame)
             {
                 maxUnexpectedInFrame = count;
+            }
+
+            if (bytes > maxUnexpectedBytesInFrame)
+            {
+                maxUnexpectedBytesInFrame = bytes;
             }
         }
 
@@ -227,9 +241,19 @@ namespace LastArk.Presentation.Battle
                 return;
             }
 
-            var verdict = framesWithUnexpectedAllocation == 0 ? "정상" : "확인 필요";
+            // 스파이크 기준: 예상 밖 할당이 있는 프레임이 1%를 넘거나, 한 프레임에 2KB 넘게 할당하면 "확인 필요".
+            // (TextMeshProUGUI는 글자가 처음 길어질 때 내부 버퍼를 한 번 키운다 — 이런 작은 1회성 할당은 정상)
+            var bytesMeasured = unexpectedAllocations == 0 || unexpectedBytes > 0;
+            var frameRatio = (float)framesWithUnexpectedAllocation / measuredFrames;
+            var spike = frameRatio > MaxUnexpectedFrameRatio ||
+                        (bytesMeasured ? maxUnexpectedBytesInFrame > MaxBytesPerFrame : maxUnexpectedInFrame > MaxCountPerFrame);
+            var verdict = spike ? "확인 필요" : "정상 (스파이크 없음)";
+            var bytesText = bytesMeasured
+                ? $"총 {unexpectedBytes}바이트, 한 프레임 최대 {maxUnexpectedBytesInFrame}바이트"
+                : "바이트 측정 불가";
             Debug.Log($"[LastArk] 전투 화면 메모리 할당 측정: {verdict} — 측정 프레임 {measuredFrames}개, " +
-                      $"예상 밖 할당 프레임 {framesWithUnexpectedAllocation}개 (총 {unexpectedAllocations}회, 한 프레임 최대 {maxUnexpectedInFrame}회), " +
+                      $"예상 밖 할당 프레임 {framesWithUnexpectedAllocation}개 ({frameRatio * 100f:0.00}%, " +
+                      $"총 {unexpectedAllocations}회, 한 프레임 최대 {maxUnexpectedInFrame}회, {bytesText}), " +
                       $"상태 변화·사건 기록·시간 글자로 인한 예상된 할당 프레임 {framesWithExpectedAllocation}개");
         }
 
