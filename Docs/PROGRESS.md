@@ -15,8 +15,9 @@
 - [x] 메뉴 LastArk > Phase 3 전투 화면 설정 (Battle Scene에 BattleRoot 배치·글꼴 연결)
 - [x] compile-check.ps1: 기본 참조를 프로젝트 설정과 같은 .NET Standard 2.1로 변경 (Unity와 같은 판정 — TextMeshPro SetText 모호성 오류를 잡아냄)
 - [x] 테스트 10개 추가(ExpeditionServiceTests) → 총 102개, compile-check 통과
-- [ ] 에디터 확인: MVP 데이터 생성 → 전투 화면 설정 → Test Runner 102/102 → Play로 1단계(안전)·2단계(위험) 출정
-- [ ] ROADMAP Phase 3 완료 조건 확인 (Profiler로 전투 중 GC 할당 확인 포함)
+- [x] 에디터 확인 (2026-12-16): 단계 2개 생성(정의 44개), 전투 화면 설정(글꼴 연결 — 메뉴 순서 버그 수정 후), Test Runner 102/102, Play 오류 없음
+- [x] 실제 플레이: 1단계·2단계 모두 클리어(clearedStageIds 2개), 경상 4명(1시간), 사망 0명. 무직 1성 5명 vs 1단계 = 승리 17.1초(테스트)
+- [ ] ROADMAP Phase 3 완료 조건 남은 것: 실제 플레이에서 영구 사망 → 추모관 확인(테스트로는 검증됨, 2단계가 클리어되어 지금은 안전), Profiler로 전투 중 GC 할당 확인
 
 ## Phase 3 2단계 (2026-12-16 코드 작성)
 - [x] C7 확정·문서화: 영구 사망은 위험 단계의 최초 클리어 전 도전만
