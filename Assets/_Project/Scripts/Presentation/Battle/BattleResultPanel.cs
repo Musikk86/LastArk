@@ -103,6 +103,12 @@ namespace LastArk.Presentation.Battle
                 {
                     text.AppendLine(aptitude);
                 }
+
+                var talents = TalentLabel(rewards, entry.HeroId, database);
+                if (talents.Length > 0)
+                {
+                    text.AppendLine(talents);
+                }
             }
 
             if (survival.Count(HeroFate.Died) > 0)
@@ -176,6 +182,31 @@ namespace LastArk.Presentation.Battle
             if (eligible)
             {
                 line.Append($"  <color=#{Hex(UiTheme.Accent)}><b>전직 가능! (영웅 상세 창)</b></color>");
+            }
+
+            return line.Append("</size>").ToString();
+        }
+
+        /// <summary>새로 발견한 재능 한 줄: "    재능 발견! 불굴" (부정 특성은 붉은색).</summary>
+        private static string TalentLabel(RewardReport rewards, string heroId, GameDatabase database)
+        {
+            var gain = rewards?.Heroes.Find(g => g.HeroId == heroId);
+            if (gain == null || gain.DiscoveredTalentIds.Count == 0)
+            {
+                return "";
+            }
+
+            var line = new StringBuilder("<size=24>    ");
+            for (var i = 0; i < gain.DiscoveredTalentIds.Count; i++)
+            {
+                if (!database.TryGet<TalentDef>(gain.DiscoveredTalentIds[i], out var def))
+                {
+                    continue;
+                }
+
+                var color = def.IsPositive ? UiTheme.Accent : UiTheme.Danger;
+                line.Append(i > 0 ? "  " : "")
+                    .Append($"<color=#{Hex(color)}><b>{(def.IsPositive ? "재능 발견!" : "특성 발견…")} {def.DisplayName}</b></color>");
             }
 
             return line.Append("</size>").ToString();

@@ -40,6 +40,12 @@ namespace LastArk.Systems.Combat
         public float CritChance;
         public SkillDef Skill;
 
+        // 재능 효과 (Phase 5 3단계, 0 = 없음)
+        public float LowHpAttackRatio;   // HP 비율이 LowHpThreshold 이하일 때 공격력 배율 + 이 값 (불굴)
+        public float LowHpThreshold;
+        public float RescueTimeBonus;    // 구조 시간 추가(초) (생존 본능)
+        public int CommandPointsBonus;   // 시작 지휘 포인트 추가 (타고난 지휘관)
+
         // 보스 페이즈 (EnrageHpRatio 0 = 없음)
         public float EnrageHpRatio;
         public float EnrageAttackMultiplier = 1f;
@@ -71,6 +77,12 @@ namespace LastArk.Systems.Combat
         public int HitsLanded;
         public int HitsReceived;
         public int HealsDone;
+
+        // 재능 발견용 기록 (Phase 5 3단계)
+        public int Misses;               // 자기 공격이 빗나간 횟수
+        public int Evasions;             // 적의 공격을 피한 횟수
+        public float LowestHpRatio = 1f; // 전투 중 가장 낮았던 HP 비율 (쓰러지기 전)
+        public bool WasDowned;
 
         public bool IsActive => State == UnitState.Active;
 

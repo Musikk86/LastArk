@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using LastArk.Core;
 using LastArk.Data.Definitions;
@@ -260,7 +260,7 @@ namespace LastArk.Presentation.UI
             powerCache.Clear();
             foreach (var hero in sortedHeroes)
             {
-                powerCache[hero] = StatCalculator.Calculate(hero, context.Balance).Power;
+                powerCache[hero] = StatCalculator.Calculate(hero, context.Balance, context.Database).Power;
             }
 
             // 출전 가능 → 전투력 높은 순

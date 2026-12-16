@@ -37,9 +37,17 @@ namespace LastArk.Systems.Combat
             this.balance = balance;
             this.random = random;
             Rules = rules ?? BattleRules.Safe;
-            CommandPoints = balance.CommandPointsStart;
             AddTeam(allyUnits, BattleTeam.Ally, allies);
             AddTeam(enemyUnits, BattleTeam.Enemy, enemies);
+
+            // 시작 지휘 포인트 + 재능 "타고난 지휘관" (파티에 있는 만큼, 최대치까지)
+            var bonus = 0;
+            for (var i = 0; i < allies.Count; i++)
+            {
+                bonus += allies[i].CommandPointsBonus;
+            }
+
+            CommandPoints = Math.Min(balance.CommandPointsMax, balance.CommandPointsStart + bonus);
             CheckOutcome();
         }
 
@@ -56,7 +64,13 @@ namespace LastArk.Systems.Combat
                 return 0f;
             }
 
-            return Math.Max(0f, balance.RescueTimeSeconds - (Time - unit.DownedAtTime));
+            return Math.Max(0f, RescueTimeOf(unit) - (Time - unit.DownedAtTime));
+        }
+
+        /// <summary>이 영웅의 구조 가능 시간 (기본 + 재능 "생존 본능").</summary>
+        public float RescueTimeOf(BattleUnit unit)
+        {
+            return balance.RescueTimeSeconds + unit.RescueTimeBonus;
         }
 
         /// <summary>
@@ -307,11 +321,19 @@ namespace LastArk.Systems.Combat
 
         private void Strike(BattleUnit attacker, BattleUnit defender, DamageType type, float multiplier)
         {
+            // 재능 "불굴": HP가 낮을 때 공격력 증가
+            if (attacker.LowHpAttackRatio > 0f && attacker.HpRatio <= attacker.LowHpThreshold)
+            {
+                multiplier *= 1f + attacker.LowHpAttackRatio;
+            }
+
             var result = DamageCalculator.Roll(random, attacker.PowerFor(type), multiplier,
                 defender.DefenseAgainst(type), attacker.Accuracy, defender.Evasion, attacker.CritChance, balance);
 
             if (!result.Hit)
             {
+                attacker.Misses++;
+                defender.Evasions++;
                 stepEvents.Add(new BattleEvent(Time, BattleEventType.Miss, attacker.Index, defender.Index));
                 return;
             }
@@ -327,6 +349,11 @@ namespace LastArk.Systems.Combat
 
             if (defender.Hp > 0)
             {
+                if (defender.HpRatio < defender.LowestHpRatio)
+                {
+                    defender.LowestHpRatio = defender.HpRatio;
+                }
+
                 if (defender.EnrageHpRatio > 0f && !defender.Enraged && defender.HpRatio <= defender.EnrageHpRatio)
                 {
                     Enrage(defender);
@@ -342,6 +369,7 @@ namespace LastArk.Systems.Combat
             if (defender.IsHero)
             {
                 defender.State = UnitState.Downed;
+                defender.WasDowned = true;
                 CancelRescueOrder(defender); // 구조하러 가던 중 쓰러지면 명령 취소
                 stepEvents.Add(new BattleEvent(Time, BattleEventType.Downed, attacker.Index, defender.Index));
             }
@@ -371,7 +399,7 @@ namespace LastArk.Systems.Combat
         /// <summary>쓰러진 영웅의 구조 시간 확인. 위험 전투에서 시간을 넘기면 영구 사망.</summary>
         private void UpdateDowned(BattleUnit unit)
         {
-            if (!Rules.Lethal || Time - unit.DownedAtTime < balance.RescueTimeSeconds)
+            if (!Rules.Lethal || Time - unit.DownedAtTime < RescueTimeOf(unit))
             {
                 return;
             }

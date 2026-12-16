@@ -1,4 +1,4 @@
-using LastArk.Data.Definitions;
+﻿using LastArk.Data.Definitions;
 using LastArk.Systems.Heroes;
 using TMPro;
 using UnityEngine;
@@ -46,7 +46,7 @@ namespace LastArk.Presentation.UI
             {
                 var entry = entries[i];
                 var hero = entry.hero;
-                var power = StatCalculator.Calculate(hero, context.Balance).Power;
+                var power = StatCalculator.Calculate(hero, context.Balance, context.Database).Power;
                 var retiredAt = HeroFormat.LocalDate(entry.retiredAtUtc);
                 var text =
                     $"{HeroFormat.ColoredStars(hero.currentStar)}<pos=10%><b>{hero.name}</b>" +

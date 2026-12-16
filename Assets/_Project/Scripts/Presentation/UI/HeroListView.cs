@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
 using LastArk.Systems.Heroes;
@@ -76,7 +76,7 @@ namespace LastArk.Presentation.UI
             for (var i = 0; i < heroes.Count; i++)
             {
                 sorted.Add(heroes[i]);
-                powerCache[heroes[i]] = StatCalculator.Calculate(heroes[i], context.Balance).Power;
+                powerCache[heroes[i]] = StatCalculator.Calculate(heroes[i], context.Balance, context.Database).Power;
                 orderCache[heroes[i]] = i;
             }
 

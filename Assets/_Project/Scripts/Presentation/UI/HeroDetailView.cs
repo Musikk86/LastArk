@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using LastArk.Data.Definitions;
 using LastArk.Data.Runtime;
@@ -132,8 +132,8 @@ namespace LastArk.Presentation.UI
             infoColumn.text = info.ToString();
 
             // 2열: 능력치
-            var current = StatCalculator.GetCurrentStats(hero);
-            var derived = StatCalculator.Calculate(hero, balance);
+            var current = StatCalculator.GetCurrentStats(hero, db);
+            var derived = StatCalculator.Calculate(hero, balance, db); // 숨겨진 재능 효과도 수치에는 보인다
             var stats = new StringBuilder();
             AppendTitle(stats, "능력치");
             foreach (var type in StatTypes.All)

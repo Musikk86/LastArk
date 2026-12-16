@@ -249,18 +249,51 @@ namespace LastArk.Data.Definitions
 
         public static List<TalentDef> CreateTalents()
         {
+            // Phase 5 3단계: 발견 조건(전투 한 번 기준, 채울 때마다 30%) + 효과(발견 전에도 적용). BALANCE.md "재능"
+            var swordGenius = Talent("talent_sword_genius", "검술의 천재", "검을 익히는 속도가 남다르다. 물리 공격력 +10%, 검사 적성 +50%.", true, 1f);
+            swordGenius.EditorSetDiscovery(TalentTrigger.MeleeHits, 10);
+            swordGenius.EditorSetStatEffects(physicalRatio: 0.1f);
+            swordGenius.EditorSetGrowthEffects(0.5f, new[] { "job_swordsman" });
+
+            var commander = Talent("talent_born_commander", "타고난 지휘관", "위기에서 동료를 움직이는 법을 안다. 파티 시작 지휘 포인트 +1.", true, 0.6f);
+            commander.EditorSetDiscovery(TalentTrigger.PartyRescue, 1);
+            commander.EditorSetBattleEffects(commandBonus: 1);
+
+            var mana = Talent("talent_mana_affinity", "마력 친화", "마력이 몸에 잘 스며든다. 마법 공격력 +10%, 마법사·성직자 적성 +50%.", true, 1f);
+            mana.EditorSetDiscovery(TalentTrigger.MagicActions, 10);
+            mana.EditorSetStatEffects(magicRatio: 0.1f);
+            mana.EditorSetGrowthEffects(0.5f, new[] { "job_mage", "job_cleric" });
+
+            var indomitable = Talent("talent_indomitable", "불굴", "쓰러지기 직전에 더 강해진다. HP 30% 이하에서 공격력 +30%.", true, 0.8f);
+            indomitable.EditorSetDiscovery(TalentTrigger.SurvivedLowHp, 0.3f);
+            indomitable.EditorSetBattleEffects(0.3f, 0.3f);
+
+            var sense = Talent("talent_absolute_sense", "절대감각", "공격과 기습을 먼저 알아챈다. 회피 +10.", true, 0.7f);
+            sense.EditorSetDiscovery(TalentTrigger.Evasions, 4);
+            sense.EditorSetStatEffects(evasion: 10);
+
+            // 장비가 생기는 Phase 6에서 효과·발견 조건을 정한다
+            var smith = Talent("talent_smith_hands", "대장장이의 손", "만드는 장비의 품질이 좋아진다.", true, 1f);
+
+            var survival = Talent("talent_survival_instinct", "생존 본능", "쓰러져도 쉽게 숨이 끊어지지 않는다. 구조 시간 +5초.", true, 0.8f);
+            survival.EditorSetDiscovery(TalentTrigger.WasRescued, 1);
+            survival.EditorSetBattleEffects(rescueBonus: 5f);
+
+            var lateBloomer = Talent("talent_late_bloomer", "대기만성", "늦게 피는 꽃. Lv15부터 능력치 성장 ×1.5.", true, 0.7f);
+            lateBloomer.EditorSetDiscovery(TalentTrigger.ReachedLevel, 15);
+            lateBloomer.EditorSetGrowthEffects(0f, new string[0], 15, 1.5f);
+
+            var frail = Talent("talent_frail", "허약 체질", "몸이 약해 쉽게 쓰러진다. 최대 HP −10%.", false, 1f);
+            frail.EditorSetDiscovery(TalentTrigger.Downed, 1);
+            frail.EditorSetStatEffects(-0.1f);
+
+            var unlucky = Talent("talent_unlucky", "불운", "좀처럼 운이 따르지 않는다. 치명타 확률 −3%p.", false, 1f);
+            unlucky.EditorSetDiscovery(TalentTrigger.Misses, 5);
+            unlucky.EditorSetStatEffects(critBonus: -0.03f);
+
             return new List<TalentDef>
             {
-                Talent("talent_sword_genius", "검술의 천재", "검술 숙련도를 더 빨리 얻는다.", true, 1f),
-                Talent("talent_born_commander", "타고난 지휘관", "파티 전체의 전투 효율이 오른다.", true, 0.6f),
-                Talent("talent_mana_affinity", "마력 친화", "마법을 더 빨리 배운다.", true, 1f),
-                Talent("talent_indomitable", "불굴", "쓰러지기 직전에 전투 능력이 오른다.", true, 0.8f),
-                Talent("talent_absolute_sense", "절대감각", "함정과 기습을 알아챈다.", true, 0.7f),
-                Talent("talent_smith_hands", "대장장이의 손", "만드는 장비의 품질이 좋아진다.", true, 1f),
-                Talent("talent_survival_instinct", "생존 본능", "치명적인 상황에서 살아남을 확률이 오른다.", true, 0.8f),
-                Talent("talent_late_bloomer", "대기만성", "일정 레벨 이후 성장률이 크게 오른다.", true, 0.7f),
-                Talent("talent_frail", "허약 체질", "체력이 잘 오르지 않는다.", false, 1f),
-                Talent("talent_unlucky", "불운", "좀처럼 운이 따르지 않는다.", false, 1f)
+                swordGenius, commander, mana, indomitable, sense, smith, survival, lateBloomer, frail, unlucky
             };
         }
 

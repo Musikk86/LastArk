@@ -10,8 +10,9 @@ namespace LastArk.Systems.Combat
     {
         public static BattleUnit FromHero(HeroData hero, GameDatabase database, BalanceConfig balance)
         {
-            var stats = StatCalculator.GetCurrentStats(hero);
-            var derived = StatCalculator.Calculate(hero, balance);
+            var stats = StatCalculator.GetCurrentStats(hero, database);
+            var derived = StatCalculator.Calculate(hero, balance, database); // 재능 효과 포함 (발견 전에도)
+            var talent = TalentEffects.Of(hero, database);
             database.TryGet<JobDef>(hero.jobId, out var job);
             var hasCombat = job != null && job.HasCombatSettings;
 
@@ -39,9 +40,13 @@ namespace LastArk.Systems.Combat
                 AttackRange = hasCombat ? job.AttackRange : balance.DefaultMeleeRange,
                 MoveSpeed = balance.HeroBaseMoveSpeed * (1f + stats.agi * balance.MoveSpeedPerAgi),
                 Accuracy = stats.sen,
-                Evasion = stats.agi,
+                Evasion = stats.agi + talent.EvasionBonus,
                 CritChance = derived.CritChance,
-                Skill = skill
+                Skill = skill,
+                LowHpAttackRatio = talent.LowHpAttackRatio,
+                LowHpThreshold = talent.LowHpThreshold,
+                RescueTimeBonus = talent.RescueTimeBonus,
+                CommandPointsBonus = talent.CommandPointsBonus
             };
 
             if (IsNovice(job))

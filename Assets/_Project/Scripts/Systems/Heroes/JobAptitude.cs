@@ -50,6 +50,9 @@ namespace LastArk.Systems.Heroes
                 var actions = Count(job.AptitudeMetric, hitsLanded, hitsReceived, heals);
                 var points = (int)Math.Round(actions * job.AptitudePerAction * ratio);
                 points = Math.Min(points, balance.AptitudeMaxPerBattle);
+
+                // 재능 보너스 (검술의 천재·마력 친화)는 전투당 상한을 넘을 수 있다
+                points = (int)Math.Round(points * TalentEffects.AptitudeMultiplier(hero, job.Id, database));
                 if (points <= 0)
                 {
                     continue;

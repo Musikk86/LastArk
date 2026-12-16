@@ -24,6 +24,9 @@ namespace LastArk.Systems.Survival
         /// <summary>영웅이 영구 사망해 추모관에 오르면 알린다 (UI 갱신, 나중에 관계·감정 변화용).</summary>
         public event Action<IReadOnlyList<MemorialEntry>> HeroesDied;
 
+        /// <summary>지금 시각 (다른 서비스가 같은 시계를 쓰게 — 재능 발견 시각 기록 등).</summary>
+        public long NowUtc => clock.UtcNowSeconds;
+
         public SurvivalService(BalanceConfig balance, IClock clock, SaveData save)
         {
             this.balance = balance;

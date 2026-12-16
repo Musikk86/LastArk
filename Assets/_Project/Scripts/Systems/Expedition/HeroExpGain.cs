@@ -19,5 +19,8 @@ namespace LastArk.Systems.Expedition
 
         /// <summary>무직 영웅이 이번 전투로 쌓은 직업 적성 (없으면 빈 목록).</summary>
         public List<AptitudeGain> Aptitude = new List<AptitudeGain>();
+
+        /// <summary>이번 전투로 새로 발견한 재능 (TalentDef id).</summary>
+        public List<string> DiscoveredTalentIds = new List<string>();
     }
 }
