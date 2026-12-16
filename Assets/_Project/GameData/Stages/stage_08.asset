@@ -26,8 +26,8 @@ MonoBehaviour:
   - mon_ash_archer
   - mon_ash_shaman
   missionType: 0
-  monsterHpMultiplier: 1.8
-  monsterAttackMultiplier: 1.65
+  monsterHpMultiplier: 2
+  monsterAttackMultiplier: 1.8
   expReward: 520
   goldReward: 120
   firstClearGold: 200

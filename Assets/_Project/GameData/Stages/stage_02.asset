@@ -24,6 +24,9 @@ MonoBehaviour:
   - mon_ash_wolf
   - mon_ash_wolf
   - mon_ash_archer
+  missionType: 0
+  monsterHpMultiplier: 1.15
+  monsterAttackMultiplier: 1.1
   expReward: 90
   goldReward: 30
   firstClearGold: 60

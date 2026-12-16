@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "\uC8FD\uC5B4\uC11C\uB3C4 \uC131\uBB38\uC744 \uC9C0\uD0A4\uB294 \uADFC\uC704\uB300\uC7A5. \uBD84\uB178\uD558\uBA74 \uB354 \uBE60\uB974\uACE0 \uAC70\uCE60\uC5B4\uC9C4\uB2E4."
   role: 2
   isBoss: 1
-  maxHp: 1400
-  attack: 22
+  maxHp: 1100
+  attack: 21
   damageType: 0
   physicalDefense: 8
   magicDefense: 4

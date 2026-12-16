@@ -26,7 +26,7 @@ MonoBehaviour:
   - mon_ash_hexer
   - mon_ash_shaman
   missionType: 0
-  monsterHpMultiplier: 2
+  monsterHpMultiplier: 1.9
   monsterAttackMultiplier: 1.8
   expReward: 630
   goldReward: 140
