@@ -22,13 +22,12 @@ namespace LastArk.Systems.Combat
             }
 
             var role = job != null ? job.Role : CombatRole.None;
-            return new BattleUnit
+            var unit = new BattleUnit
             {
                 IsHero = true,
                 SourceId = hero.id,
                 Name = hero.name,
                 Role = role,
-                Row = DefaultRow(role),
                 MaxHp = derived.MaxHp,
                 Hp = derived.MaxHp,
                 PhysicalAttack = derived.PhysicalAttack,
@@ -44,6 +43,56 @@ namespace LastArk.Systems.Combat
                 CritChance = derived.CritChance,
                 Skill = skill
             };
+
+            if (IsNovice(job))
+            {
+                ApplyNoviceStyle(unit, hero.fightStyle, database, balance);
+            }
+
+            unit.Row = DefaultRow(unit.Role);
+            return unit;
+        }
+
+        /// <summary>직업이 없거나 무직(0단계)이면 true.</summary>
+        public static bool IsNovice(JobDef job)
+        {
+            return job == null || job.Tier == 0;
+        }
+
+        /// <summary>무직 영웅의 전투 방식에 맞는 역할 (진형·화면 색에 쓴다).</summary>
+        public static CombatRole NoviceRole(FightStyle style)
+        {
+            switch (style)
+            {
+                case FightStyle.Ranged: return CombatRole.Ranged;
+                case FightStyle.Magic: return CombatRole.Caster;
+                case FightStyle.Heal: return CombatRole.Healer;
+                default: return CombatRole.None;
+            }
+        }
+
+        /// <summary>
+        /// 무직 전투 방식 (Phase 5): 근접은 그대로, 원거리·마법·치유는 "약한 흉내" —
+        /// 사거리 NoviceRangedRange, 공격력 × NoviceStylePowerRatio. 치유는 응급 처치 스킬을 쓴다.
+        /// </summary>
+        private static void ApplyNoviceStyle(BattleUnit unit, FightStyle style, GameDatabase database, BalanceConfig balance)
+        {
+            unit.IsNovice = true;
+            unit.Style = style;
+            unit.Role = NoviceRole(style);
+            if (style == FightStyle.Melee)
+            {
+                return;
+            }
+
+            unit.AttackRange = balance.NoviceRangedRange;
+            unit.PhysicalAttack = (int)Math.Round(unit.PhysicalAttack * balance.NoviceStylePowerRatio);
+            unit.MagicAttack = (int)Math.Round(unit.MagicAttack * balance.NoviceStylePowerRatio);
+            unit.AttackType = style == FightStyle.Ranged ? DamageType.Physical : DamageType.Magic;
+            if (style == FightStyle.Heal && database.TryGet<SkillDef>(balance.NoviceHealSkillId, out var heal))
+            {
+                unit.Skill = heal;
+            }
         }
 
         /// <summary>

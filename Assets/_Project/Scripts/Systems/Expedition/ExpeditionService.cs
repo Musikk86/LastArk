@@ -99,7 +99,8 @@ namespace LastArk.Systems.Expedition
         public BattleRow DefaultRowFor(HeroData hero)
         {
             database.TryGet<JobDef>(hero.jobId, out var job);
-            return BattleUnitFactory.DefaultRow(job != null ? job.Role : CombatRole.None);
+            var role = BattleUnitFactory.IsNovice(job) ? BattleUnitFactory.NoviceRole(hero.fightStyle) : job.Role;
+            return BattleUnitFactory.DefaultRow(role);
         }
 
         public PartyStatus CheckParty(StageDef stage, IReadOnlyList<PartySlot> party)
@@ -236,9 +237,11 @@ namespace LastArk.Systems.Expedition
             var report = new RewardReport();
 
             long exp = 0;
+            var aptitudeRatio = 0f; // 직업 적성도 경험치와 같은 비율 (후퇴 = 0)
             if (outcome == BattleOutcome.Victory)
             {
                 exp = stage.ExpReward;
+                aptitudeRatio = 1f;
                 report.Gold = stage.GoldReward + (firstClear ? stage.FirstClearGold : 0);
                 if (firstClear)
                 {
@@ -253,6 +256,7 @@ namespace LastArk.Systems.Expedition
             else if (outcome == BattleOutcome.Defeat || outcome == BattleOutcome.Timeout)
             {
                 exp = (long)Math.Round(stage.ExpReward * balance.NonVictoryExpRatio);
+                aptitudeRatio = balance.NonVictoryExpRatio;
             }
 
             save.player.AddResource(ResourceIds.Gold, report.Gold);
@@ -279,6 +283,12 @@ namespace LastArk.Systems.Expedition
 
                 gain.LevelAfter = hero.level;
                 gain.AtMaxLevel = HeroLeveling.IsMaxLevel(hero, balance);
+                if (unit.IsNovice)
+                {
+                    gain.Aptitude = JobAptitude.Award(hero, unit.Style, unit.HitsLanded, unit.HitsReceived,
+                        unit.HealsDone, aptitudeRatio, database, balance);
+                }
+
                 report.Heroes.Add(gain);
             }
 

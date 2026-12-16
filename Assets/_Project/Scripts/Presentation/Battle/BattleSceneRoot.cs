@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using LastArk.Core;
 using LastArk.Presentation.UI;
@@ -285,7 +285,7 @@ namespace LastArk.Presentation.Battle
             LogAllocationReport();
             speedButton.interactable = false;
             retreatButton.interactable = false;
-            resultPanel.Show(result, context.Clock.UtcNowSeconds);
+            resultPanel.Show(result, context.Clock.UtcNowSeconds, context.Database);
         }
 
         private void ReturnToArk()

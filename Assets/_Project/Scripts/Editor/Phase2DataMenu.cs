@@ -68,9 +68,10 @@ namespace LastArk.EditorTools
                 return true;
             }
 
-            // 단계·몬스터는 Phase 4 동안 코드(MvpDataSet)가 기준: 내용이 다르면 코드 값으로 덮어쓴다
-            // (위험 여부·몬스터 구성·배율·보상·몬스터 수치 — 난이도 조정은 Tools\balance-sim.ps1로 한 뒤 코드에 반영)
-            if ((existing is StageDef && defaults is StageDef || existing is MonsterDef && defaults is MonsterDef) &&
+            // 단계·몬스터·직업·스킬은 개발 중 코드(MvpDataSet)가 기준: 내용이 다르면 코드 값으로 덮어쓴다
+            // (위험 여부·몬스터 구성·배율·보상·몬스터 수치·직업 적성 — 난이도 조정은 Tools\balance-sim.ps1로 한 뒤 코드에 반영)
+            if ((existing is StageDef && defaults is StageDef || existing is MonsterDef && defaults is MonsterDef ||
+                 existing is JobDef && defaults is JobDef || existing is SkillDef && defaults is SkillDef) &&
                 EditorJsonUtility.ToJson(existing) != EditorJsonUtility.ToJson(defaults))
             {
                 var assetName = existing.name;

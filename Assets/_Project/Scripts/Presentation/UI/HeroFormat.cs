@@ -54,6 +54,25 @@ namespace LastArk.Presentation.UI
             }
         }
 
+        /// <summary>무직 전투 방식 이름.</summary>
+        public static string StyleName(FightStyle style)
+        {
+            switch (style)
+            {
+                case FightStyle.Ranged: return "원거리";
+                case FightStyle.Magic: return "마법";
+                case FightStyle.Heal: return "치유";
+                default: return "근접";
+            }
+        }
+
+        /// <summary>직업이 없거나 무직이면 true (전투 방식·적성을 보여 준다).</summary>
+        public static bool IsNovice(GameDatabase database, HeroData hero)
+        {
+            database.TryGet<JobDef>(hero.jobId, out var job);
+            return job == null || job.Tier == 0;
+        }
+
         public static string NameOf<T>(GameDatabase database, string id) where T : DefinitionBase
         {
             if (string.IsNullOrEmpty(id))

@@ -1,5 +1,6 @@
 ﻿#if UNITY_EDITOR
 using System.Collections.Generic;
+using LastArk.Data.Runtime;
 using UnityEngine;
 
 namespace LastArk.Data.Definitions
@@ -95,20 +96,33 @@ namespace LastArk.Data.Definitions
         public static List<JobDef> CreateJobs()
         {
             // 전투: 사거리 (근접 1.2 / 원거리 5~6), 기본 공격 종류, 직업 스킬
+            // 전직 적성 (Phase 5): 무직이 고른 전투 방식으로 한 행동 횟수 × 점수, 필요 점수가 차면 전직 가능
+            var swordsman = Job("job_swordsman", "검사", "검을 다루는 근접 전투 직업.", CombatRole.Melee, 1,
+                1.2f, DamageType.Physical, "skill_power_strike");
+            // 근접은 다가가는 시간이 있어 명중 횟수가 적다(전투당 약 8회) → 1회 2점. 나머지는 전투당 약 15~20점 → 승리 8~10번이면 전직
+            swordsman.EditorSetupAptitude(FightStyle.Melee, AptitudeMetric.HitsLanded, 2f, 150);
+
+            var shieldKnight = Job("job_shield_knight", "방패기사", "방패로 동료를 지키며 적의 공격을 받아낸다.", CombatRole.Tank, 1,
+                1.2f, DamageType.Physical, "skill_taunt");
+            shieldKnight.EditorSetupAptitude(FightStyle.Melee, AptitudeMetric.HitsReceived, 1f, 150);
+
+            var archer = Job("job_archer", "궁수", "활로 멀리서 적을 공격한다.", CombatRole.Ranged, 1,
+                6f, DamageType.Physical, "skill_aimed_shot");
+            archer.EditorSetupAptitude(FightStyle.Ranged, AptitudeMetric.HitsLanded, 1f, 150);
+
+            var mage = Job("job_mage", "마법사", "마력으로 강력한 원거리 공격을 한다.", CombatRole.Caster, 1,
+                5.5f, DamageType.Magic, "skill_fireball");
+            mage.EditorSetupAptitude(FightStyle.Magic, AptitudeMetric.HitsLanded, 1f, 150);
+
+            var cleric = Job("job_cleric", "성직자", "동료를 치유하고 보호한다.", CombatRole.Healer, 1,
+                5f, DamageType.Magic, "skill_heal");
+            cleric.EditorSetupAptitude(FightStyle.Heal, AptitudeMetric.Heals, 4f, 150);
+
             return new List<JobDef>
             {
                 Job(JobDef.NoneId, "무직", "아직 직업이 없다. 훈련과 경험으로 직업을 얻는다.", CombatRole.None, 0,
                     1.2f, DamageType.Physical, ""),
-                Job("job_swordsman", "검사", "검을 다루는 근접 전투 직업.", CombatRole.Melee, 1,
-                    1.2f, DamageType.Physical, "skill_power_strike"),
-                Job("job_shield_knight", "방패기사", "방패로 동료를 지키며 적의 공격을 받아낸다.", CombatRole.Tank, 1,
-                    1.2f, DamageType.Physical, "skill_taunt"),
-                Job("job_archer", "궁수", "활로 멀리서 적을 공격한다.", CombatRole.Ranged, 1,
-                    6f, DamageType.Physical, "skill_aimed_shot"),
-                Job("job_mage", "마법사", "마력으로 강력한 원거리 공격을 한다.", CombatRole.Caster, 1,
-                    5.5f, DamageType.Magic, "skill_fireball"),
-                Job("job_cleric", "성직자", "동료를 치유하고 보호한다.", CombatRole.Healer, 1,
-                    5f, DamageType.Magic, "skill_heal")
+                swordsman, shieldKnight, archer, mage, cleric
             };
         }
 
@@ -126,6 +140,10 @@ namespace LastArk.Data.Definitions
                     SkillEffect.Damage, SkillTarget.CurrentEnemy, DamageType.Magic, 8f, 5.5f, 1.6f, 1.5f),
                 Skill("skill_heal", "치유", "가장 다친 동료의 상처를 치료한다.",
                     SkillEffect.Heal, SkillTarget.AllyLowestHpRatio, DamageType.Magic, 5f, 5f, 2f),
+
+                // 무직 "치유" 전투 방식 (Phase 5). 마법 공격력이 절반으로 줄어든 상태에서 쓰므로 성직자의 절반쯤 효과
+                Skill("skill_novice_heal", "응급 처치", "서툰 솜씨로 다친 동료의 상처를 싸맨다.",
+                    SkillEffect.Heal, SkillTarget.AllyLowestHpRatio, DamageType.Magic, 6f, 5f, 2f),
 
                 // 몬스터 스킬
                 Skill("skill_crushing_blow", "분쇄 일격", "녹슨 철퇴로 내리쳐 큰 피해를 준다.",

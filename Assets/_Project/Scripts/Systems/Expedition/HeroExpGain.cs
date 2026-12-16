@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using LastArk.Systems.Heroes;
+
 namespace LastArk.Systems.Expedition
 {
     /// <summary>결과 화면용: 영웅 한 명이 받은 경험치와 레벨 변화.</summary>
@@ -13,5 +16,8 @@ namespace LastArk.Systems.Expedition
         public bool AtMaxLevel;
 
         public bool LeveledUp => LevelAfter > LevelBefore;
+
+        /// <summary>무직 영웅이 이번 전투로 쌓은 직업 적성 (없으면 빈 목록).</summary>
+        public List<AptitudeGain> Aptitude = new List<AptitudeGain>();
     }
 }

@@ -24,6 +24,7 @@ namespace LastArk.Presentation.UI
         private TextMeshProUGUI traitColumn;
         private TextMeshProUGUI readOnlyText;
         private Button retireButton;
+        private RectTransform jobChangeArea;
         private HeroData hero;
 
         public void Build(ArkUiRoot arkRoot)
@@ -47,6 +48,12 @@ namespace LastArk.Presentation.UI
 
             retireButton = ui.Button("Retire", transform, "은퇴", UiTheme.FontBody, AskRetire, UiTheme.Danger);
             UiFactory.PlaceBottomRight((RectTransform)retireButton.transform, 30f, 24f, 300f, 70f);
+
+            // 전직 버튼 자리 (아래쪽 왼쪽, 전직 가능한 직업이 있을 때만 버튼이 생긴다)
+            jobChangeArea = UiFactory.CreateRect("JobChangeArea", transform);
+            jobChangeArea.anchorMin = jobChangeArea.anchorMax = jobChangeArea.pivot = Vector2.zero;
+            jobChangeArea.anchoredPosition = new Vector2(30f, 24f);
+            jobChangeArea.sizeDelta = new Vector2(1300f, 70f);
 
             readOnlyText = ui.Text("ReadOnly", transform, "", UiTheme.FontBody, UiTheme.Accent, TextAlignmentOptions.MidlineRight);
             UiFactory.PlaceBottomRight(readOnlyText.rectTransform, 30f, 24f, 900f, 70f);
@@ -87,6 +94,11 @@ namespace LastArk.Presentation.UI
             var info = new StringBuilder();
             AppendTitle(info, "기본 정보");
             info.AppendLine($"직업  {HeroFormat.NameOf<JobDef>(db, hero.jobId)}");
+            if (HeroFormat.IsNovice(db, hero))
+            {
+                info.AppendLine($"전투 방식  {HeroFormat.StyleName(hero.fightStyle)}  {Dim("<size=22>(출정 화면에서 변경)</size>")}");
+            }
+
             info.AppendLine($"이전 직업  {HeroFormat.NameOf<OriginDef>(db, hero.originId)}");
             info.AppendLine($"태생  {HeroFormat.ColoredStars(hero.birthStar)}");
             var maxLevel = HeroLeveling.MaxLevel(hero, balance);
@@ -165,6 +177,22 @@ namespace LastArk.Presentation.UI
                 traits.AppendLine(Dim("아직 발견된 재능이 없습니다.\n재능은 훈련과 전투 속에서 드러납니다."));
             }
 
+            // 직업 적성: 무직일 때만 (전직 후에는 기록으로만 남는다)
+            if (HeroFormat.IsNovice(db, hero))
+            {
+                traits.AppendLine();
+                AppendTitle(traits, "직업 적성 <size=22>(전투 경험)</size>");
+                foreach (var job in AptitudeJobs(db))
+                {
+                    var points = JobAptitude.Get(hero, job.Id);
+                    var line = $"{job.DisplayName}<pos=30%>{points} / {job.AptitudeRequired}<pos=55%>" +
+                               Dim($"<size=22>{HeroFormat.StyleName(job.AptitudeStyle)} · {MetricName(job.AptitudeMetric)}</size>");
+                    traits.AppendLine(points >= job.AptitudeRequired
+                        ? $"<color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Accent)}><b>{line}</b></color>"
+                        : line);
+                }
+            }
+
             traits.AppendLine();
             AppendTitle(traits, "상태");
             traits.AppendLine($"피로도<pos=40%>{hero.condition.fatigue}");
@@ -175,6 +203,95 @@ namespace LastArk.Presentation.UI
                 ? "부상<pos=40%>없음"
                 : $"부상<pos=40%><color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}>{injury}</color>");
             traitColumn.text = traits.ToString();
+            BuildJobChangeButtons();
+        }
+
+        /// <summary>전직 가능한 직업마다 버튼 하나 (아래쪽 왼쪽부터). 읽기 전용이면 만들지 않는다.</summary>
+        private void BuildJobChangeButtons()
+        {
+            UiFactory.ClearChildren(jobChangeArea);
+            if (!retireButton.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            var db = root.Context.Database;
+            var x = 0f;
+            foreach (var job in AptitudeJobs(db))
+            {
+                if (JobChangeService.Check(hero, job.Id, db) != JobChangeStatus.Ok)
+                {
+                    continue;
+                }
+
+                var target = job;
+                var button = root.Ui.Button("JobChange_" + job.Id, jobChangeArea, $"{job.DisplayName}(으)로 전직",
+                    UiTheme.FontSmall, () => AskJobChange(target), UiTheme.Accent);
+                var rect = (RectTransform)button.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
+                rect.anchoredPosition = new Vector2(x, 0f);
+                rect.sizeDelta = new Vector2(250f, 70f);
+                x += 266f;
+            }
+        }
+
+        private void AskJobChange(JobDef job)
+        {
+            var target = hero;
+            var balance = root.Context.Balance;
+            var loyalty = JobChangeService.LoyaltyChange(target, job.Id, balance);
+            var desired = target.desiredJobIds.Contains(job.Id);
+            var loyaltyText = desired
+                ? $"희망하던 직업입니다. 충성도 <color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Accent)}>+{loyalty}</color>"
+                : $"희망 직업이 아닙니다. 충성도 <color=#{ColorUtility.ToHtmlStringRGB(UiTheme.Danger)}>{loyalty}</color>";
+            root.Confirm(
+                $"<b>{target.name}</b>을(를) <b>{job.DisplayName}</b>(으)로 전직시키겠습니까?\n\n{job.Description}\n{loyaltyText}\n\n" +
+                Dim("전직은 되돌릴 수 없습니다. 전투 방식은 직업이 정합니다."),
+                "전직", () => ChangeJob(target, job));
+        }
+
+        private void ChangeJob(HeroData target, JobDef job)
+        {
+            var context = root.Context;
+            if (JobChangeService.Change(target, job.Id, context.Database, context.Balance, out var loyalty) != JobChangeStatus.Ok)
+            {
+                root.ShowMessage("지금은 전직할 수 없습니다.");
+                return;
+            }
+
+            context.SaveGame(); // 되돌릴 수 없는 변화이므로 바로 저장한다
+            root.ShowMessage($"{target.name}이(가) {job.DisplayName}(으)로 전직했습니다. (충성도 {(loyalty >= 0 ? "+" : "")}{loyalty})");
+            root.RefreshAll();
+            if (hero == target)
+            {
+                Fill();
+            }
+        }
+
+        private static List<JobDef> AptitudeJobs(GameDatabase db)
+        {
+            var jobs = new List<JobDef>();
+            foreach (var job in db.GetAll<JobDef>())
+            {
+                if (job.UsesAptitude)
+                {
+                    jobs.Add(job);
+                }
+            }
+
+            jobs.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            return jobs;
+        }
+
+        private static string MetricName(AptitudeMetric metric)
+        {
+            switch (metric)
+            {
+                case AptitudeMetric.HitsLanded: return "공격 명중";
+                case AptitudeMetric.HitsReceived: return "공격 받기";
+                case AptitudeMetric.Heals: return "치유";
+                default: return "-";
+            }
         }
 
         private void AskRetire()

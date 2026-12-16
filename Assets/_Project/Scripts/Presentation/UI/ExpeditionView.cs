@@ -62,7 +62,7 @@ namespace LastArk.Presentation.UI
             var right = UiFactory.CreateRect("HeroColumn", transform);
             UiFactory.Stretch(right, StageColumnWidth + 30f, 76f, 0f, BottomBarHeight + 10f);
 
-            var hint = ui.Text("Hint", right, "영웅을 눌러 출전/해제합니다. 오른쪽 버튼으로 전열·후열을 바꿉니다.  (회색 = 출신, 흰색 = 직업)",
+            var hint = ui.Text("Hint", right, "영웅을 눌러 출전/해제. 무직은 보라색 버튼으로 전투 방식(적성)을 고릅니다.  (회색 = 출신, 흰색 = 직업)",
                 UiTheme.FontSmall, UiTheme.TextDim);
             UiFactory.Place(hint.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -40f), Vector2.zero);
 
@@ -274,15 +274,21 @@ namespace LastArk.Presentation.UI
             {
                 var slot = party.Find(s => s.HeroId == hero.id);
                 var available = context.Expedition.CanDeploy(hero);
-                var status = available
-                    ? slot != null ? Colored("출전", UiTheme.Accent) : ""
-                    : Colored(HeroFormat.InjuryLabel(hero, now), UiTheme.Danger);
+                // 출전 중인 영웅은 칸 색으로 표시하고, 오른쪽에 전투 방식·진형 버튼을 둔다
+                var status = available ? "" : Colored(HeroFormat.InjuryLabel(hero, now), UiTheme.Danger);
+                var novice = HeroFormat.IsNovice(context.Database, hero);
 
-                // 출신(이전 직업)은 흐린 색, 현재 직업은 밝은 색
+                // 출신(이전 직업)은 흐린 색, 현재 직업은 밝은 색. 무직은 전투 방식을 함께 보여 준다
+                var jobText = HeroFormat.NameOf<JobDef>(context.Database, hero.jobId);
+                if (novice)
+                {
+                    jobText += Colored($"·{HeroFormat.StyleName(hero.fightStyle)}", UiTheme.TextDim);
+                }
+
                 var text = $"{HeroFormat.ColoredStars(hero.currentStar)}<pos=9%><b>{hero.name}</b>" +
-                           $"<pos=27%>{Colored(HeroFormat.NameOf<OriginDef>(context.Database, hero.originId), UiTheme.TextDim)}" +
-                           $"<pos=39%>{HeroFormat.NameOf<JobDef>(context.Database, hero.jobId)}" +
-                           $"<pos=50%>Lv {hero.level}<pos=59%>전투력 {powerCache[hero]}<pos=73%>{status}";
+                           $"<pos=25%>{Colored(HeroFormat.NameOf<OriginDef>(context.Database, hero.originId), UiTheme.TextDim)}" +
+                           $"<pos=36%>{jobText}" +
+                           $"<pos=50%>Lv {hero.level}<pos=58%>전투력 {powerCache[hero]}<pos=73%>{status}";
                 var color = slot != null ? UiTheme.HighlightCard : UiTheme.PanelLight;
                 var target = hero;
                 var row = root.Ui.Button("Hero_" + hero.id, heroList, text, UiTheme.FontSmall,
@@ -296,6 +302,14 @@ namespace LastArk.Presentation.UI
                         UiTheme.FontSmall, () => ToggleRow(target),
                         slot.Row == BattleRow.Front ? UiTheme.Button : new Color(0.2f, 0.28f, 0.38f));
                     UiFactory.PlaceTopRight((RectTransform)rowButton.transform, 12f, 10f, 150f, RowHeight - 20f);
+
+                    if (novice)
+                    {
+                        // 무직 전투 방식: 누를 때마다 근접 → 원거리 → 마법 → 치유. 고른 방식의 직업 적성이 쌓인다
+                        var styleButton = root.Ui.Button("Style", row.transform, HeroFormat.StyleName(hero.fightStyle),
+                            UiTheme.FontSmall, () => CycleStyle(target), new Color(0.32f, 0.25f, 0.4f));
+                        UiFactory.PlaceTopRight((RectTransform)styleButton.transform, 172f, 10f, 150f, RowHeight - 20f);
+                    }
                 }
             }
 
@@ -345,6 +359,21 @@ namespace LastArk.Presentation.UI
             else
             {
                 party.Add(new PartySlot(hero.id, root.Context.Expedition.DefaultRowFor(hero)));
+            }
+
+            BuildHeroList();
+            UpdateSummary();
+        }
+
+        private void CycleStyle(HeroData hero)
+        {
+            hero.fightStyle = (FightStyle)(((int)hero.fightStyle + 1) % 4);
+
+            // 진형도 새 방식의 기본값으로 (원거리·마법·치유 = 후열). 바꾼 뒤 직접 다시 고를 수 있다
+            var slot = party.Find(s => s.HeroId == hero.id);
+            if (slot != null)
+            {
+                slot.Row = root.Context.Expedition.DefaultRowFor(hero);
             }
 
             BuildHeroList();

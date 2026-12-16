@@ -1,4 +1,5 @@
 using LastArk.Data.Definitions;
+using LastArk.Data.Runtime;
 using UnityEngine;
 
 namespace LastArk.Systems.Combat
@@ -18,6 +19,10 @@ namespace LastArk.Systems.Combat
         public string Name;
         public CombatRole Role;
         public BattleRow Row;
+
+        /// <summary>무직 영웅이면 true — Style(전투 방식)대로 싸우고 행동 횟수로 직업 적성을 쌓는다 (Phase 5).</summary>
+        public bool IsNovice;
+        public FightStyle Style;
 
         // 전투 수치 (전투 시작 시 계산해 고정)
         public int MaxHp;
@@ -61,6 +66,11 @@ namespace LastArk.Systems.Combat
         public int DamageTaken;
         public int HealingDone;
         public int Kills;
+
+        // 행동 횟수 (직업 적성용)
+        public int HitsLanded;
+        public int HitsReceived;
+        public int HealsDone;
 
         public bool IsActive => State == UnitState.Active;
 

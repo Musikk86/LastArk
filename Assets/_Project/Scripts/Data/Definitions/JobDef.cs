@@ -1,3 +1,4 @@
+using LastArk.Data.Runtime;
 using UnityEngine;
 
 namespace LastArk.Data.Definitions
@@ -29,11 +30,33 @@ namespace LastArk.Data.Definitions
         [Tooltip("직업 스킬 (SkillDef id). 비워 두면 기본 공격만")]
         [SerializeField] private string skillId;
 
+        [Header("전직 적성 (Phase 5) — 무직이 이 전투 방식으로 이 행동을 하면 적성이 쌓인다")]
+        [Tooltip("적성이 쌓이는 무직 전투 방식")]
+        [SerializeField] private FightStyle aptitudeStyle;
+
+        [Tooltip("적성이 쌓이는 행동. None이면 적성으로 전직할 수 없다")]
+        [SerializeField] private AptitudeMetric aptitudeMetric;
+
+        [Tooltip("행동 1회당 적성 점수")]
+        [Min(0f)]
+        [SerializeField] private float aptitudePerAction = 1f;
+
+        [Tooltip("전직에 필요한 적성 점수")]
+        [Min(0)]
+        [SerializeField] private int aptitudeRequired = 150;
+
         public CombatRole Role => role;
         public int Tier => tier;
         public float AttackRange => attackRange;
         public DamageType DamageType => damageType;
         public string SkillId => skillId;
+        public FightStyle AptitudeStyle => aptitudeStyle;
+        public AptitudeMetric AptitudeMetric => aptitudeMetric;
+        public float AptitudePerAction => aptitudePerAction;
+        public int AptitudeRequired => aptitudeRequired;
+
+        /// <summary>무직이 전투 경험(적성)으로 전직할 수 있는 직업인가.</summary>
+        public bool UsesAptitude => tier == 1 && aptitudeMetric != AptitudeMetric.None;
 
         /// <summary>전투 설정이 채워져 있는지 (Phase 2에 만든 에셋은 비어 있다).</summary>
         public bool HasCombatSettings => attackRange > 0f;
@@ -50,6 +73,14 @@ namespace LastArk.Data.Definitions
             attackRange = range;
             damageType = type;
             skillId = skill;
+        }
+
+        public void EditorSetupAptitude(FightStyle style, AptitudeMetric metric, float perAction, int required)
+        {
+            aptitudeStyle = style;
+            aptitudeMetric = metric;
+            aptitudePerAction = perAction;
+            aptitudeRequired = required;
         }
 #endif
     }

@@ -184,6 +184,44 @@ namespace LastArk.Data.Definitions
         [Tooltip("이미 클리어한 단계를 다시 이겼을 때 소환석 1개가 나올 확률")]
         [Range(0f, 1f)] [SerializeField] private float repeatClearSummonStoneChance = 0.1f;
 
+        [Header("무직 전투 방식·전직 (Phase 5 1단계)")]
+        [Tooltip("무직의 원거리·마법·치유 방식 공격력 배율 (약한 흉내)")]
+        [Range(0f, 1f)] [SerializeField] private float noviceStylePowerRatio = 0.5f;
+
+        [Tooltip("무직의 원거리·마법·치유 방식 사거리")]
+        [SerializeField] private float noviceRangedRange = 5f;
+
+        [Tooltip("무직 치유 방식이 쓰는 스킬 (SkillDef id)")]
+        [SerializeField] private string noviceHealSkillId = "skill_novice_heal";
+
+        [Tooltip("전투 한 번에 직업 하나에 쌓을 수 있는 적성 최대치")]
+        [Min(0)] [SerializeField] private int aptitudeMaxPerBattle = 30;
+
+        [Tooltip("희망 직업으로 전직하면 충성도 변화 (C2)")]
+        [SerializeField] private int desiredJobChangeLoyalty = 10;
+
+        [Tooltip("희망하지 않은 직업으로 전직하면 충성도 변화 (C2)")]
+        [SerializeField] private int undesiredJobChangeLoyalty = -15;
+
+        [Tooltip("이 성격이면 희망 외 전직의 충성도 변화를 아래 값으로 바꾼다 (충직함)")]
+        [SerializeField] private string loyalPersonalityId = "pers_loyal";
+        [SerializeField] private int loyalUndesiredJobChangeLoyalty = -5;
+
+        [Tooltip("이 성격이면 희망 외 전직의 충성도 변화를 아래 값으로 바꾼다 (반항적)")]
+        [SerializeField] private string rebelliousPersonalityId = "pers_rebellious";
+        [SerializeField] private int rebelliousUndesiredJobChangeLoyalty = -25;
+
+        public float NoviceStylePowerRatio => noviceStylePowerRatio;
+        public float NoviceRangedRange => noviceRangedRange;
+        public string NoviceHealSkillId => noviceHealSkillId;
+        public int AptitudeMaxPerBattle => aptitudeMaxPerBattle;
+        public int DesiredJobChangeLoyalty => desiredJobChangeLoyalty;
+        public int UndesiredJobChangeLoyalty => undesiredJobChangeLoyalty;
+        public string LoyalPersonalityId => loyalPersonalityId;
+        public int LoyalUndesiredJobChangeLoyalty => loyalUndesiredJobChangeLoyalty;
+        public string RebelliousPersonalityId => rebelliousPersonalityId;
+        public int RebelliousUndesiredJobChangeLoyalty => rebelliousUndesiredJobChangeLoyalty;
+
         public int[] MaxLevelByStar => maxLevelByStar;
         public float ExpCurveBase => expCurveBase;
         public float ExpCurveExponent => expCurveExponent;

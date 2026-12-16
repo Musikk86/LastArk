@@ -43,6 +43,8 @@
 | | trainingBonus | StatBlock | 훈련으로 얻은 추가치 |
 | 개성 | personalityIds | List&lt;string&gt; | 1~3개 |
 | | desiredJobIds | List&lt;string&gt; | 희망 직업 1~2개 (C2) |
+| | fightStyle | FightStyle | 무직일 때 전투 방식 Melee/Ranged/Magic/Heal (Phase 5, 기본 Melee) |
+| | jobAptitude | Dictionary&lt;string,int&gt; | 직업 id → 적성 점수 (Phase 5). 전직 후에도 기록으로 남김 |
 | | talents | List&lt;TalentState&gt; | `talentId`, `discovered`(bool), `discoveredAtUtc` |
 | | skillIds | List&lt;string&gt; | |
 | | proficiencies | List&lt;ProficiencyEntry&gt; | `weaponType`, `value` |
@@ -88,7 +90,7 @@
 | 종류 | 폴더 | 주요 필드 |
 |---|---|---|
 | OriginDef 출신 | Origins | `birthStar`, `statWeights`(7종 비중), `startingJobId`, `preferredJobIds` |
-| JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위), 전투: `attackRange`, `damageType`(Physical/Magic), `skillId` |
+| JobDef 직업 | Jobs | `role`(None/Tank/Melee/Ranged/Caster/Healer), `tier`(0 무직, 1 1차, 2+ 상위), 전투: `attackRange`, `damageType`(Physical/Magic), `skillId`, 전직 적성(Phase 5): `aptitudeStyle`, `aptitudeMetric`(HitsLanded/HitsReceived/Heals), `aptitudePerAction`, `aptitudeRequired` |
 | SkillDef 스킬 | Skills | `effect`(Damage/Heal/Taunt), `target`(CurrentEnemy/EnemyLowestHp/AllyLowestHpRatio/Self), `damageType`, `cooldown`, `range`, `power`, `areaRadius`, `duration` |
 | StageDef 단계 | Stages | `stageNumber`, `dangerous`(위험 단계: 최초 클리어 전 영구 사망), `partySize`, `monsterIds`(같은 id 여러 번 = 여러 마리), `missionType`(Annihilation 섬멸 / BossHunt 보스 토벌), `monsterHpMultiplier`·`monsterAttackMultiplier`(일반 몬스터만), `expReward`(승리 시 영웅당), `goldReward`(승리 시), `firstClearGold`, `firstClearSummonStones`. 해금 = 앞 번호 단계 클리어(저장 필드 없음, clearedStageIds로 판단) |
 | MonsterDef 몬스터 | Monsters | `role`, `isBoss`, `maxHp`, `attack`, `damageType`, `physicalDefense`, `magicDefense`, `attackInterval`, `attackRange`, `moveSpeed`, `accuracy`, `evasion`, `critChance`, `skillId`, 보스 페이즈 `enrageHpRatio`(0 = 없음)·`enrageAttackMultiplier`·`enrageIntervalMultiplier`·`enrageSkillId` |

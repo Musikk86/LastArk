@@ -280,6 +280,11 @@ namespace LastArk.Systems.Combat
                     var amount = Math.Min(DamageCalculator.Heal(caster.MagicAttack, skill.Power), target.MaxHp - target.Hp);
                     target.Hp += amount;
                     caster.HealingDone += amount;
+                    if (amount > 0)
+                    {
+                        caster.HealsDone++;
+                    }
+
                     stepEvents.Add(new BattleEvent(Time, BattleEventType.Heal, caster.Index, target.Index, amount));
                     break;
 
@@ -315,6 +320,8 @@ namespace LastArk.Systems.Combat
             defender.Hp -= dealt;
             attacker.DamageDealt += dealt;
             defender.DamageTaken += dealt;
+            attacker.HitsLanded++;
+            defender.HitsReceived++;
             stepEvents.Add(new BattleEvent(Time, BattleEventType.Hit, attacker.Index, defender.Index, result.Amount,
                 result.Critical));
 

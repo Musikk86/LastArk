@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using LastArk.Data.Definitions;
 using LastArk.Presentation.UI;
 using LastArk.Systems.Combat;
 using LastArk.Systems.Expedition;
@@ -25,7 +26,7 @@ namespace LastArk.Presentation.Battle
 
             var box = ui.Panel("Box", overlay.rectTransform, UiTheme.Panel).rectTransform;
             box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
-            box.sizeDelta = new Vector2(1000f, 760f);
+            box.sizeDelta = new Vector2(1100f, 880f); // 무직 영웅마다 적성 줄이 하나씩 늘어난다
 
             title = ui.Text("Title", box, "", 56f, UiTheme.Accent, TextAlignmentOptions.Center);
             UiFactory.Place(title.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -120f), Vector2.zero);
@@ -43,7 +44,7 @@ namespace LastArk.Presentation.Battle
             root.SetActive(false);
         }
 
-        public void Show(ExpeditionResult result, long nowUtc)
+        public void Show(ExpeditionResult result, long nowUtc, GameDatabase database)
         {
             var survival = result.Survival;
             switch (survival.Outcome)
@@ -94,6 +95,11 @@ namespace LastArk.Presentation.Battle
             foreach (var entry in survival.Fates)
             {
                 text.AppendLine($"<b>{entry.Name}</b><pos=32%>{FateLabel(entry, nowUtc)}<pos=66%>{ExpLabel(rewards, entry.HeroId)}");
+                var aptitude = AptitudeLabel(rewards, entry.HeroId, database);
+                if (aptitude.Length > 0)
+                {
+                    text.AppendLine(aptitude);
+                }
             }
 
             if (survival.Count(HeroFate.Died) > 0)
@@ -142,6 +148,34 @@ namespace LastArk.Presentation.Battle
             }
 
             return gain.Exp > 0 ? $"경험치 +{gain.Exp}" : "";
+        }
+
+        /// <summary>무직 영웅의 적성 변화 한 줄: "  적성 검사 +16 (48/150) · 방패기사 +18 (54/150)". 처음 다 차면 "전직 가능!".</summary>
+        private static string AptitudeLabel(RewardReport rewards, string heroId, GameDatabase database)
+        {
+            var gain = rewards?.Heroes.Find(g => g.HeroId == heroId);
+            if (gain == null || gain.Aptitude.Count == 0)
+            {
+                return "";
+            }
+
+            var line = new StringBuilder($"<size=22><color=#{Hex(UiTheme.TextDim)}>    적성 ");
+            var eligible = false;
+            for (var i = 0; i < gain.Aptitude.Count; i++)
+            {
+                var a = gain.Aptitude[i];
+                line.Append(i > 0 ? " · " : "")
+                    .Append($"{HeroFormat.NameOf<JobDef>(database, a.JobId)} +{a.Points} ({Math.Min(a.Total, a.Required)}/{a.Required})");
+                eligible |= a.BecameEligible;
+            }
+
+            line.Append("</color>");
+            if (eligible)
+            {
+                line.Append($"  <color=#{Hex(UiTheme.Accent)}><b>전직 가능! (영웅 상세 창)</b></color>");
+            }
+
+            return line.Append("</size>").ToString();
         }
 
         private static string Hex(Color color)

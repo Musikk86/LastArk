@@ -40,6 +40,10 @@ namespace LastArk.Data.Runtime
         public List<TalentState> talents = new List<TalentState>();
         public List<string> desiredJobIds = new List<string>(); // 희망 직업 (C2)
 
+        // 전직 (Phase 5)
+        public FightStyle fightStyle;                                                // 무직일 때의 전투 방식
+        public Dictionary<string, int> jobAptitude = new Dictionary<string, int>();  // 직업 id → 적성 점수
+
         // 상태
         public HeroCondition condition = new HeroCondition();
         public InjuryState injury = new InjuryState();
